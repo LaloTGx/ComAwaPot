@@ -30,6 +30,8 @@ public class AppDbContext : DbContext
 
     public DbSet<PagoAportacion> PagosAportacion => Set<PagoAportacion>();
 
+    public DbSet<HistorialTipoTarifa> HistorialTiposTarifa => Set<HistorialTipoTarifa>();
+
 
     //protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     //{
@@ -72,6 +74,27 @@ public class AppDbContext : DbContext
             .WithOne(tt => tt.Toma)
             .HasForeignKey(tt => tt.TomaId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // Toma → HistorialTipoTarifa
+
+        modelBuilder.Entity<Toma>()
+		    .HasMany(t => t.HistorialTiposTarifa)
+		    .WithOne(h => h.Toma)
+		    .HasForeignKey(h => h.TomaId)
+		    .OnDelete(DeleteBehavior.Restrict);
+
+        // HistorialTipoTarifa: evitar inicios duplicados
+
+		modelBuilder.Entity<HistorialTipoTarifa>()
+		    .HasIndex(h => new { h.TomaId, h.FechaInicio })
+		    .IsUnique();
+
+		// HistorialTipoTarifa: un solo tipo vigente por toma
+
+		modelBuilder.Entity<HistorialTipoTarifa>()
+		    .HasIndex(h => h.TomaId)
+		    .IsUnique()
+		    .HasFilter("[FechaFin] IS NULL");
 
         // Tarifa → TarifaToma
 

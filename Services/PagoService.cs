@@ -13,99 +13,31 @@ public class PagoService
         _dbOptions = dbOptions;
     }
 
-    // Crear pago de tarifa
-
+    // Crear pago de mensualidades.
     public async Task<ResultadoPagoTarifa> CrearPagoTarifaAsync(
         int tomaId,
         DateTime fechaPago,
-        List<int> tarifasIds)
+        List<DateTime> periodos)
     {
         using var db = new AppDbContext(_dbOptions);
 
-        // Verificar que se hayan enviado tarifas
-
-        if (tarifasIds.Count == 0)
+        // Verificar que se hayan seleccionado periodos.
+        if (periodos is null || periodos.Count == 0)
         {
             return new ResultadoPagoTarifa
             {
-                Estado = ResultadoPago.SinTarifas
+                Estado = ResultadoPago.PeriodosNoSeleccionados
             };
         }
 
-        // Verificar IDs de tarifas duplicados
+        // Normalizar los periodos al primer día de cada mes.
+        var periodosNormalizados = periodos
+            .Select(p => new DateTime(p.Year, p.Month, 1))
+            .ToList();
 
-        if (tarifasIds.Count != tarifasIds.Distinct().Count())
-        {
-            return new ResultadoPagoTarifa
-            {
-                Estado = ResultadoPago.TarifaDuplicada
-            };
-        }
-
-        // Verificar que la toma exista
-
-        var toma = await db.Tomas
-            .FirstOrDefaultAsync(t => t.TomaId == tomaId);
-
-        if (toma is null)
-        {
-            return new ResultadoPagoTarifa
-            {
-                Estado = ResultadoPago.TomaNoExiste
-            };
-        }
-
-        // Verificar que la toma esté activa
-
-        if (toma.Estado != Situacion.Activa)
-        {
-            return new ResultadoPagoTarifa
-            {
-                Estado = ResultadoPago.TomaInactiva
-            };
-        }
-
-        // Obtener tarifas
-
-        var tarifas = await db.Tarifas
-            .Where(t => tarifasIds.Contains(t.TarifaId))
-            .OrderBy(t => t.Periodo)
-            .ToListAsync();
-
-        if (tarifas.Count != tarifasIds.Count)
-        {
-            return new ResultadoPagoTarifa
-            {
-                Estado = ResultadoPago.TarifaNoExiste
-            };
-        }
-
-        // Verificar que las tarifas estén
-        // asignadas a la toma
-
-        var tarifasAsignadasIds = await db.TarifaTomas
-            .Where(tt =>
-                tt.TomaId == tomaId &&
-                tarifasIds.Contains(tt.TarifaId))
-            .Select(tt => tt.TarifaId)
-            .ToListAsync();
-
-        if (tarifasAsignadasIds.Count != tarifasIds.Count)
-        {
-            return new ResultadoPagoTarifa
-            {
-                Estado = ResultadoPago.TarifaNoAsignada
-            };
-        }
-
-        // Verificar que no haya dos tarifas
-        // para el mismo periodo
-
-        var periodosDuplicados = tarifas
-            .GroupBy(t => t.Periodo)
-            .Any(g => g.Count() > 1);
-
-        if (periodosDuplicados)
+        // Verificar periodos duplicados.
+        if (periodosNormalizados.Count !=
+            periodosNormalizados.Distinct().Count())
         {
             return new ResultadoPagoTarifa
             {
@@ -113,20 +45,42 @@ public class PagoService
             };
         }
 
-        // Verificar periodos ya pagados
+        // Verificar que la toma exista.
+        var tomaExiste = await db.Tomas
+            .AnyAsync(t => t.TomaId == tomaId);
 
-        var periodosSeleccionados = tarifas
-            .Select(t => t.Periodo)
+        if (!tomaExiste)
+        {
+            return new ResultadoPagoTarifa
+            {
+                Estado = ResultadoPago.TomaNoExiste
+            };
+        }
+
+        // Obtener las mensualidades calculadas para la toma.
+        var mensualidadService = new MensualidadService(_dbOptions);
+
+        var mensualidades = await mensualidadService
+            .ObtenerMensualidadesPorTomaAsync(tomaId);
+
+        // Buscar los periodos seleccionados.
+        var mensualidadesSeleccionadas = mensualidades
+            .Where(m => periodosNormalizados.Contains(m.Periodo))
             .ToList();
 
-        var periodosPagados = await db.DetallesPagoTarifa
-            .Where(d =>
-                d.PagoTarifa.TomaId == tomaId &&
-                periodosSeleccionados.Contains(d.Periodo))
-            .Select(d => d.Periodo)
-            .ToListAsync();
+        // Verificar que todos los periodos sean elegibles.
+        if (mensualidadesSeleccionadas.Count !=
+            periodosNormalizados.Count)
+        {
+            return new ResultadoPagoTarifa
+            {
+                Estado = ResultadoPago.PeriodoNoElegible
+            };
+        }
 
-        if (periodosPagados.Count > 0)
+        // Verificar que ningún periodo esté pagado.
+        if (mensualidadesSeleccionadas.Any(
+            m => m.Estado == EstadoPeriodo.Pagado))
         {
             return new ResultadoPagoTarifa
             {
@@ -134,34 +88,40 @@ public class PagoService
             };
         }
 
-        // Crear pago
+        // Verificar que los periodos tengan una tarifa válida.
+        if (mensualidadesSeleccionadas.Any(
+            m => m.Tarifa is null || m.Tarifa.TarifaId <= 0))
+        {
+            return new ResultadoPagoTarifa
+            {
+                Estado = ResultadoPago.SinTarifaConfigurada
+            };
+        }
 
+        // Crear el pago.
         var pago = new PagoTarifa
         {
             TomaId = tomaId,
             FechaPago = fechaPago,
-            MontoTotal = tarifas.Sum(t => t.MontoMensual)
+            MontoTotal = mensualidadesSeleccionadas
+                .Sum(m => m.Monto)
         };
 
-        // Crear detalles
-
-        foreach (var tarifa in tarifas)
+        // Crear un detalle por cada mensualidad.
+        foreach (var mensualidad in mensualidadesSeleccionadas)
         {
             pago.Detalles.Add(new DetallePagoTarifa
             {
-                TarifaId = tarifa.TarifaId,
-                Periodo = tarifa.Periodo,
-                MontoAplicado = tarifa.MontoMensual
+                TarifaId = mensualidad.Tarifa.TarifaId,
+                Periodo = mensualidad.Periodo,
+                MontoAplicado = mensualidad.Monto
             });
         }
 
-        // Guardar
-
+        // Guardar el pago y sus detalles.
         db.PagosTarifa.Add(pago);
 
         await db.SaveChangesAsync();
-
-        // Pago creado correctamente
 
         return new ResultadoPagoTarifa
         {
@@ -170,8 +130,7 @@ public class PagoService
         };
     }
 
-    // Obtener pago por ID
-
+    // Obtener pago por ID.
     public async Task<PagoTarifa?> ObtenerPagoTarifaPorIdAsync(
         int pagoTarifaId)
     {
@@ -183,14 +142,12 @@ public class PagoService
             .Include(p => p.Detalles)
                 .ThenInclude(d => d.Tarifa)
             .FirstOrDefaultAsync(
-                p => p.PagoTarifaId == pagoTarifaId
-            );
+                p => p.PagoTarifaId == pagoTarifaId);
     }
 
-    // Obtener periodos pagados por toma
-
-    public async Task<List<DetallePagoTarifa>> ObtenerPeriodosPagadosAsync(
-        int tomaId)
+    // Obtener periodos pagados por toma.
+    public async Task<List<DetallePagoTarifa>>
+        ObtenerPeriodosPagadosAsync(int tomaId)
     {
         using var db = new AppDbContext(_dbOptions);
 
@@ -201,73 +158,13 @@ public class PagoService
             .ToListAsync();
     }
 
-    // Obtener estado de los periodos
-    // para una toma
-
-    public async Task<List<EstadoPeriodoInfo>> ObtenerEstadoPeriodosAsync(
-        int tomaId)
+    // Obtener estado de los periodos para una toma.
+    public async Task<List<EstadoPeriodoInfo>>
+        ObtenerEstadoPeriodosAsync(int tomaId)
     {
-        using var db = new AppDbContext(_dbOptions);
+        var mensualidadService = new MensualidadService(_dbOptions);
 
-        // Obtener la toma
-
-        var toma = await db.Tomas
-            .FirstOrDefaultAsync(t => t.TomaId == tomaId);
-
-        if (toma is null)
-        {
-            return new List<EstadoPeriodoInfo>();
-        }
-
-        // Obtener tarifas asignadas a la toma
-
-        var tarifas = await db.TarifaTomas
-            .Where(tt => tt.TomaId == tomaId)
-            .Select(tt => tt.Tarifa)
-            .OrderBy(t => t.Periodo)
-            .ToListAsync();
-
-        // Obtener periodos pagados
-
-        var periodosPagados = await db.DetallesPagoTarifa
-            .Where(d => d.PagoTarifa.TomaId == tomaId)
-            .Select(d => d.Periodo)
-            .ToListAsync();
-
-        // Determinar estado
-
-        var primerDiaMesActual = new DateTime(
-            DateTime.Today.Year,
-            DateTime.Today.Month,
-            1
-        );
-
-        var resultado = new List<EstadoPeriodoInfo>();
-
-        foreach (var tarifa in tarifas)
-        {
-            EstadoPeriodo estado;
-
-            if (periodosPagados.Contains(tarifa.Periodo))
-            {
-                estado = EstadoPeriodo.Pagado;
-            }
-            else if (tarifa.Periodo < primerDiaMesActual)
-            {
-                estado = EstadoPeriodo.Adeudo;
-            }
-            else
-            {
-                estado = EstadoPeriodo.Pendiente;
-            }
-
-            resultado.Add(new EstadoPeriodoInfo
-            {
-                Tarifa = tarifa,
-                Estado = estado
-            });
-        }
-
-        return resultado;
+        return await mensualidadService
+            .ObtenerMensualidadesPorTomaAsync(tomaId);
     }
 }

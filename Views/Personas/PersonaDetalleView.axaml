@@ -4,26 +4,6 @@
              x:Class="ComAwaPot.Views.Personas.PersonaDetalleView"
              x:DataType="vm:PersonaDetalleViewModel">
 
-    <UserControl.Styles>
-
-        <Style Selector="Button.table-button">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#D4D4D8"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="HorizontalAlignment" Value="Stretch"/>
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="Padding" Value="14"/>
-            <Setter Property="Margin" Value="0,0,0,4"/>
-        </Style>
-
-        <Style Selector="Button.table-button:pointerover">
-            <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="Foreground" Value="#18181B"/>
-        </Style>
-
-    </UserControl.Styles>
-
     <Grid RowDefinitions="Auto,*"
           RowSpacing="24">
 
@@ -80,7 +60,7 @@
 
                     <!-- Encabezados -->
                     <Grid Grid.Row="1"
-                          ColumnDefinitions="100,*,75,110,110,100"
+                          ColumnDefinitions="100,*,75,110,110,100,160"
                           Margin="14,8,14,0">
 
                         <TextBlock Grid.Column="0"
@@ -117,6 +97,12 @@
                                    Opacity="0.7"
                                    HorizontalAlignment="Center"/>
 
+                        <TextBlock Grid.Column="6"
+						           Text="Acciones"
+						           FontWeight="Bold"
+						           Opacity="0.7"
+						           HorizontalAlignment="Center"/>
+
                     </Grid>
 
                     <!-- Tomas -->
@@ -128,43 +114,64 @@
 
                                 <DataTemplate>
 
-<Button Classes="table-button"
-        Command="{Binding $parent[ItemsControl].DataContext.SeleccionarTomaCommand}"
-        CommandParameter="{Binding}">
+<Grid ColumnDefinitions="100,*,75,110,110,100,160"
+      Margin="0,0,0,4">
 
-    <Grid ColumnDefinitions="100,*,75,110,110,100">
+    <!-- Contrato -->
+    <TextBlock Grid.Column="0"
+               Text="{Binding NumeroContrato}"
+               VerticalAlignment="Center"
+               Margin="14"/>
 
-        <TextBlock Grid.Column="0"
-                   Text="{Binding NumeroContrato}"
-                   VerticalAlignment="Center"/>
+    <!-- Calle -->
+    <TextBlock Grid.Column="1"
+               Text="{Binding Calle}"
+               VerticalAlignment="Center"
+               Margin="14"/>
 
-        <TextBlock Grid.Column="1"
-                   Text="{Binding Calle}"
-                   VerticalAlignment="Center"/>
+    <!-- Número exterior -->
+    <TextBlock Grid.Column="2"
+               Text="{Binding NumExt}"
+               HorizontalAlignment="Center"
+               VerticalAlignment="Center"/>
 
-        <TextBlock Grid.Column="2"
-                   Text="{Binding NumExt}"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"/>
+    <!-- Tarifa -->
+    <TextBlock Grid.Column="3"
+               Text="{Binding TipoTarifa}"
+               HorizontalAlignment="Center"
+               VerticalAlignment="Center"/>
 
-        <TextBlock Grid.Column="3"
-           Text="{Binding TipoTarifa, FallbackValue='Sin especificar', TargetNullValue='Sin especificar'}"
-           HorizontalAlignment="Center"
-           VerticalAlignment="Center"/>
-
-        <TextBlock Grid.Column="4"
+    <!-- Fecha de registro -->
+    <TextBlock Grid.Column="4"
                Text="{Binding FechaRegistro, StringFormat='{}{0:dd/MM/yyyy}'}"
                HorizontalAlignment="Center"
                VerticalAlignment="Center"/>
 
-        <TextBlock Grid.Column="5"
-                   Text="{Binding Estado}"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"/>
+    <!-- Estado -->
+    <TextBlock Grid.Column="5"
+               Text="{Binding Estado}"
+               HorizontalAlignment="Center"
+               VerticalAlignment="Center"/>
 
-    </Grid>
+    <!-- Acciones -->
+    <StackPanel Grid.Column="6"
+                Orientation="Horizontal"
+                HorizontalAlignment="Center"
+                Spacing="6">
 
-</Button>
+        <Button Content="Editar"
+                Command="{Binding $parent[ItemsControl].DataContext.SeleccionarTomaCommand}"
+                CommandParameter="{Binding}"
+                Padding="10,6"/>
+
+        <Button Content="Pagos"
+                Command="{Binding $parent[ItemsControl].DataContext.VerPagosCommand}"
+                CommandParameter="{Binding}"
+                Padding="10,6"/>
+
+    </StackPanel>
+
+</Grid>
 
                                 </DataTemplate>
 

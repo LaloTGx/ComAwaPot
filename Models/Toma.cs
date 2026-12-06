@@ -23,4 +23,7 @@ public class Toma
 
     public ICollection<TarifaToma> Tarifas { get; set; }
         = new List<TarifaToma>();
+
+    public ICollection<HistorialTipoTarifa> HistorialTiposTarifa { get; set; }
+    = new List<HistorialTipoTarifa>();
 }

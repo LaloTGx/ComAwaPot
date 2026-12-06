@@ -40,33 +40,42 @@ public class TomaService
 
         toma.FechaRegistro = DateTime.Today;
 
-        db.Tomas.Add(toma);
+		db.Tomas.Add(toma);
 
-        // Crear historial inicial
-        db.HistorialSituaciones.Add(new HistorialSituacion
-        {
-            Toma = toma,
-            Estado = toma.Estado,
-            FechaInicio = fechaInicioSituacion ?? DateTime.Today,
-            FechaFin = null
-        });
+		// Crear historial inicial del tipo de tarifa.
+		db.HistorialTiposTarifa.Add(new HistorialTipoTarifa
+		{
+		    Toma = toma,
+		    Tipo = toma.TipoTarifa,
+		    FechaInicio = toma.FechaRegistro,
+		    FechaFin = null
+		});
 
-        await db.SaveChangesAsync();
+		// Crear historial inicial de situación.
+		db.HistorialSituaciones.Add(new HistorialSituacion
+		{
+		    Toma = toma,
+		    Estado = toma.Estado,
+		    FechaInicio = fechaInicioSituacion ?? DateTime.Today,
+		    FechaFin = null
+		});
+
+		await db.SaveChangesAsync();
 
         return toma;
     }
 
     // Obtener siguiente numero
     public async Task<int> ObtenerSiguienteNumeroContratoAsync()
-{
-    using var db = new AppDbContext(_dbOptions);
+	{
+	    using var db = new AppDbContext(_dbOptions);
 
-    var ultimoContrato = await db.Tomas
-        .Select(t => (int?)t.NumeroContrato)
-        .MaxAsync();
+	    var ultimoContrato = await db.Tomas
+	        .Select(t => (int?)t.NumeroContrato)
+	        .MaxAsync();
 
-    return (ultimoContrato ?? 0) + 1;
-}
+	    return (ultimoContrato ?? 0) + 1;
+	}
 
     // Obtener toma por ID
     public async Task<Toma?> ObtenerPorIdAsync(int tomaId)
@@ -114,39 +123,55 @@ public class TomaService
     }
 
     // Actualizar toma
-    public async Task<bool> ActualizarAsync(Toma toma)
-    {
-        using var db = new AppDbContext(_dbOptions);
+	public async Task<bool> ActualizarAsync(Toma toma)
+	{
+	    using var db = new AppDbContext(_dbOptions);
 
-        var tomaExistente = await db.Tomas
-            .FirstOrDefaultAsync(t => t.TomaId == toma.TomaId);
+	    await using var transaction =
+	        await db.Database.BeginTransactionAsync();
 
-        if (tomaExistente is null)
-        {
-            return false;
-        }
+	    var tomaExistente = await db.Tomas
+	        .FirstOrDefaultAsync(t => t.TomaId == toma.TomaId);
 
-        // Verificar que otro contrato no use el mismo número
-        var contratoExiste = await db.Tomas
-            .AnyAsync(t =>
-                t.NumeroContrato == toma.NumeroContrato &&
-                t.TomaId != toma.TomaId
-            );
+	    if (tomaExistente is null)
+	    {
+	        return false;
+	    }
 
-        if (contratoExiste)
-        {
-            return false;
-        }
+	    // Verificar que otro contrato no use el mismo número.
+	    var contratoExiste = await db.Tomas
+	        .AnyAsync(t =>
+	            t.NumeroContrato == toma.NumeroContrato &&
+	            t.TomaId != toma.TomaId);
 
-        tomaExistente.NumeroContrato = toma.NumeroContrato;
-        tomaExistente.Calle = toma.Calle;
-        tomaExistente.NumExt = toma.NumExt;
-        tomaExistente.TipoTarifa = toma.TipoTarifa;
+	    if (contratoExiste)
+	    {
+	        return false;
+	    }
 
-        await db.SaveChangesAsync();
+	    // Actualizar historial de tipo de tarifa.
+	    var historialActualizado =
+	        await ActualizarHistorialTipoTarifaAsync(
+	            db,
+	            tomaExistente,
+	            toma.TipoTarifa
+	        );
 
-        return true;
-    }
+	    if (!historialActualizado)
+	    {
+	        return false;
+	    }
+
+	    tomaExistente.NumeroContrato = toma.NumeroContrato;
+	    tomaExistente.Calle = toma.Calle;
+	    tomaExistente.NumExt = toma.NumExt;
+
+	    await db.SaveChangesAsync();
+
+	    await transaction.CommitAsync();
+
+	    return true;
+	}
 
     // Actualizar todos los datos de una toma y su situación
 	public async Task<bool> ActualizarCompletaAsync(
@@ -186,37 +211,56 @@ public class TomaService
 	        return false;
 	    }
 
-	    // Si cambia la situación, actualizar el historial
-	    if (tomaExistente.Estado != nuevoEstado)
-	    {
-	        var historialActual = await db.HistorialSituaciones
-	            .FirstOrDefaultAsync(h =>
-	                h.TomaId == toma.TomaId &&
-	                h.FechaFin == null);
+        // Actualizar historial del tipo de tarifa.
+		var historialTipoActualizado =
+		    await ActualizarHistorialTipoTarifaAsync(
+		        db,
+		        tomaExistente,
+		        toma.TipoTarifa
+		    );
 
-	        if (historialActual is null)
-	        {
-	            return false;
-	        }
+		if (!historialTipoActualizado)
+		{
+		    return false;
+		}
 
-	        historialActual.FechaFin = fechaInicio;
+        // Si cambia la situación, actualizar el historial.
+		if (tomaExistente.Estado != nuevoEstado)
+		{
+		    var historialActual = await db.HistorialSituaciones
+		        .FirstOrDefaultAsync(h =>
+		            h.TomaId == toma.TomaId &&
+		            h.FechaFin == null);
 
-	        db.HistorialSituaciones.Add(new HistorialSituacion
-	        {
-	            TomaId = toma.TomaId,
-	            Estado = nuevoEstado,
-	            FechaInicio = fechaInicio,
-	            FechaFin = null
-	        });
+		    if (historialActual is null)
+		        return false;
 
-	        tomaExistente.Estado = nuevoEstado;
-	    }
+		    if (!EsCambioSituacionValido(
+		        tomaExistente.Estado,
+		        nuevoEstado,
+		        fechaInicio,
+		        historialActual.FechaInicio))
+		    {
+		        return false;
+		    }
+
+		    historialActual.FechaFin = fechaInicio;
+
+		    db.HistorialSituaciones.Add(new HistorialSituacion
+		    {
+		        TomaId = toma.TomaId,
+		        Estado = nuevoEstado,
+		        FechaInicio = fechaInicio,
+		        FechaFin = null
+		    });
+
+		    tomaExistente.Estado = nuevoEstado;
+		}
 
 	    // Actualizar los datos generales
 	    tomaExistente.NumeroContrato = toma.NumeroContrato;
 	    tomaExistente.Calle = toma.Calle.Trim();
 	    tomaExistente.NumExt = toma.NumExt;
-        tomaExistente.TipoTarifa = toma.TipoTarifa;
 
 	    await db.SaveChangesAsync();
 	    await transaction.CommitAsync();
@@ -258,6 +302,15 @@ public class TomaService
             return null;
         }
 
+        if (!EsCambioSituacionValido(
+		    toma.Estado,
+		    nuevoEstado,
+		    fechaInicio,
+		    historialActual.FechaInicio))
+		{
+		    return null;
+		}
+
         // Cerrar situación anterior
         historialActual.FechaFin = fechaInicio;
 
@@ -279,4 +332,104 @@ public class TomaService
 
         return nuevoHistorial;
     }
+
+
+	private async Task<bool> ActualizarHistorialTipoTarifaAsync(
+	    AppDbContext db,
+	    Toma toma,
+	    TipoTarifa nuevoTipo)
+	{
+	    // Si no cambia el tipo, no modificar el historial.
+	    if (toma.TipoTarifa == nuevoTipo)
+	    {
+	        return true;
+	    }
+
+	    // El cambio entra en vigor el primer día del próximo mes.
+	    var fechaVigencia = new DateTime(
+	        DateTime.Today.Year,
+	        DateTime.Today.Month,
+	        1
+	    ).AddMonths(1);
+
+	    // Obtener el tipo vigente o el cambio programado.
+	    var historialActual = await db.HistorialTiposTarifa
+	        .FirstOrDefaultAsync(h =>
+	            h.TomaId == toma.TomaId &&
+	            h.FechaFin == null);
+
+	    if (historialActual is null)
+	    {
+	        return false;
+	    }
+
+	    // Si ya existe un cambio programado para el próximo mes,
+	    // modificarlo en lugar de crear otro.
+	    if (historialActual.FechaInicio >= fechaVigencia)
+	    {
+	        var historialAnterior = await db.HistorialTiposTarifa
+	            .FirstOrDefaultAsync(h =>
+	                h.TomaId == toma.TomaId &&
+	                h.FechaFin == historialActual.FechaInicio);
+
+	        if (historialAnterior is null)
+	        {
+	            return false;
+	        }
+
+	        // Si se vuelve al tipo anterior, cancelar el cambio programado.
+	        if (historialAnterior.Tipo == nuevoTipo)
+	        {
+	            historialAnterior.FechaFin = null;
+	            db.HistorialTiposTarifa.Remove(historialActual);
+	        }
+	        else
+	        {
+	            historialActual.Tipo = nuevoTipo;
+	        }
+	    }
+	    else
+	    {
+	        // Cerrar el historial anterior.
+	        historialActual.FechaFin = fechaVigencia;
+
+	        // Registrar el nuevo tipo.
+	        db.HistorialTiposTarifa.Add(new HistorialTipoTarifa
+	        {
+	            TomaId = toma.TomaId,
+	            Tipo = nuevoTipo,
+	            FechaInicio = fechaVigencia,
+	            FechaFin = null
+	        });
+	    }
+
+	    // Actualizar el tipo actual de la toma.
+	    toma.TipoTarifa = nuevoTipo;
+
+	    return true;
+	}
+
+    private static bool EsCambioSituacionValido(
+	    Situacion estadoActual,
+	    Situacion nuevoEstado,
+	    DateTime fechaInicio,
+	    DateTime? fechaInicioActual)
+	{
+	    // No permitir reactivar una toma con baja definitiva.
+	    if (estadoActual == Situacion.BajaDefinitiva &&
+	        nuevoEstado != Situacion.BajaDefinitiva)
+	    {
+	        return false;
+	    }
+
+	    // No permitir fechas anteriores al inicio de la situación actual.
+	    if (fechaInicioActual.HasValue &&
+	        fechaInicio < fechaInicioActual.Value)
+	    {
+	        return false;
+	    }
+
+	    return true;
+	}
+
 }

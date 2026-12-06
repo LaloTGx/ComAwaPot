@@ -14,6 +14,7 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly NewPersonaViewModel _newPersonaViewModel;
     private readonly EditPersonaViewModel _editPersonaViewModel;
     private readonly TarifasViewModel _tarifasViewModel;
+    private readonly PagoViewModel _pagoViewModel;
 
     [ObservableProperty]
     private ObservableObject currentViewModel;
@@ -31,6 +32,9 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private bool mostrarEditarToma;
 
+    [ObservableProperty]
+    private bool mostrarPagosToma;
+
     public MainWindowViewModel(
         PersonasViewModel personasViewModel,
         TomasViewModel tomasViewModel,
@@ -39,7 +43,8 @@ public partial class MainWindowViewModel : ObservableObject
         NewPersonaViewModel newPersonaViewModel,
         EditPersonaViewModel editPersonaViewModel,
         EditTomaViewModel editTomaViewModel,
-        TarifasViewModel tarifasViewModel)
+        TarifasViewModel tarifasViewModel,
+        PagoViewModel pagoViewModel)
     {
         _personasViewModel = personasViewModel;
         _personaDetalleViewModel = personaDetalleViewModel;
@@ -49,27 +54,39 @@ public partial class MainWindowViewModel : ObservableObject
         _editPersonaViewModel = editPersonaViewModel;
         _editTomaViewModel = editTomaViewModel;
         _tarifasViewModel = tarifasViewModel;
+        _pagoViewModel = pagoViewModel;
 
+        // Lista de Personas
         _personasViewModel.SolicitarNuevaPersona += AbrirNuevaPersonaAsync;
         _personasViewModel.SolicitarDetallePersona += MostrarDetallePersonaAsync;
 
+        // Lista de Tomas
         _tomasViewModel.SolicitarDetallePersona += MostrarDetallePersonaAsync;
 
+        // Nueva Toma
         _newTomaViewModel.TomaCreada += VolverAPersonaDetalleAsync;
         _newTomaViewModel.CancelarSolicitado += CerrarNuevaTomaAsync;
 
+        // Editar Toma
         _editTomaViewModel.TomaActualizada += TomaActualizadaAsync;
         _editTomaViewModel.CancelarSolicitado += CerrarEditarTomaAsync;
 
+        // Nueva Persona
         _newPersonaViewModel.PersonaCreada += PersonaCreadaAsync;
         _newPersonaViewModel.CancelarSolicitado += CerrarNuevaPersonaAsync;
 
+        // Editar Persona
         _editPersonaViewModel.PersonaActualizada += PersonaActualizadaAsync;
         _editPersonaViewModel.CancelarSolicitado += CerrarEditarPersonaAsync;
 
+        // DetallePersona
         _personaDetalleViewModel.SolicitarNuevaToma += MostrarNuevaTomaAsync;
         _personaDetalleViewModel.SolicitarEditarPersona += AbrirEditarPersonaAsync;
         _personaDetalleViewModel.SolicitarEditarToma += AbrirEditarTomaAsync;
+
+        // Pagos
+        _personaDetalleViewModel.SolicitarPagosToma += AbrirPagosTomaAsync;
+        _pagoViewModel.SolicitarCerrar += CerrarPagosTomaAsync;
 
         currentViewModel = new HomeViewModel();
     }
@@ -85,6 +102,9 @@ public partial class MainWindowViewModel : ObservableObject
 
     public EditTomaViewModel EditTomaViewModel =>
         _editTomaViewModel;
+
+    public PagoViewModel PagoViewModel =>
+        _pagoViewModel;
 
     [RelayCommand]
     private void MostrarInicio()
@@ -249,5 +269,25 @@ public partial class MainWindowViewModel : ObservableObject
 	    await _tarifasViewModel.CargarTarifasAsync();
 
 	    CurrentViewModel = _tarifasViewModel;
+	}
+
+    private async Task AbrirPagosTomaAsync(Toma toma)
+	{
+	    await _pagoViewModel.CargarMensualidadesAsync(toma);
+
+	    MostrarPagosToma = true;
+	}
+
+	private Task CerrarPagosTomaAsync()
+	{
+	    MostrarPagosToma = false;
+
+	    return Task.CompletedTask;
+	}
+
+	[RelayCommand]
+	public void CerrarPagosToma()
+	{
+	    MostrarPagosToma = false;
 	}
 }

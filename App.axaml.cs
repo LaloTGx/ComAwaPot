@@ -39,6 +39,10 @@ public App()
 
     services.AddTransient<TarifasViewModel>();
 
+    services.AddTransient<MensualidadService>();
+	services.AddTransient<PagoService>();
+	services.AddTransient<PagoViewModel>();
+
     Services = services.BuildServiceProvider();
 }
 

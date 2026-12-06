@@ -4,11 +4,9 @@ public enum ResultadoPago
 {
     Exitoso,
     TomaNoExiste,
-    TomaInactiva,
-    TarifaNoExiste,
-    TarifaNoAsignada,
-    TarifaDuplicada,
+    PeriodosNoSeleccionados,
+    PeriodoNoElegible,
     PeriodoDuplicado,
     PeriodoYaPagado,
-    SinTarifas
+    SinTarifaConfigurada
 }

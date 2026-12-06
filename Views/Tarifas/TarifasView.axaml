@@ -8,54 +8,71 @@
 
     <Grid>
 
-        <!-- Página de tarifas -->
         <Grid Margin="24"
               RowDefinitions="Auto,*">
 
+            <!-- Encabezado -->
+
             <StackPanel Spacing="6">
+
                 <TextBlock Text="Tarifas"
                            FontSize="28"
                            FontWeight="Bold"/>
 
-                <TextBlock Text="Administra las cuotas mensuales del comité."
+                <TextBlock Text="Consulta el historial de cuotas mensuales del comité."
                            Opacity="0.7"/>
 
-                <Button Content="Nueva tarifa"
+                <Button Content="Administrar tarifas"
                         Command="{Binding NuevaTarifaCommand}"
                         HorizontalAlignment="Left"
-                        Margin="0,12,0,16"/>
+                        Margin="0,12,0,16"
+                        Padding="18,10"/>
+
             </StackPanel>
+
+            <!-- Historial de tarifas -->
 
             <Grid Grid.Row="1"
                   RowDefinitions="Auto,*">
 
+                <!-- Encabezados -->
+
                 <Border Background="#27272A"
                         CornerRadius="6,6,0,0"
-                        Padding="12">
+                        Padding="14">
 
                     <Grid ColumnDefinitions="*,*,*">
-                        <TextBlock Text="Tipo"
+
+                        <TextBlock Text="Tipo de tarifa"
                                    FontWeight="Bold"/>
 
                         <TextBlock Grid.Column="1"
-                                   Text="Periodo"
+                                   Text="Periodo de vigencia"
                                    FontWeight="Bold"/>
 
                         <TextBlock Grid.Column="2"
                                    Text="Monto mensual"
                                    FontWeight="Bold"/>
+
                     </Grid>
                 </Border>
 
+                <!-- Registros -->
+
                 <ScrollViewer Grid.Row="1">
+
                     <ItemsControl ItemsSource="{Binding Tarifas}">
+
                         <ItemsControl.ItemTemplate>
+
                             <DataTemplate x:DataType="models:Tarifa">
+
                                 <Border BorderBrush="#3F3F46"
                                         BorderThickness="0,0,0,1"
-                                        Padding="12">
+                                        Padding="14">
 
                                     <Grid ColumnDefinitions="*,*,*">
+
                                         <TextBlock Text="{Binding Tipo}"
                                                    VerticalAlignment="Center"/>
 
@@ -66,23 +83,32 @@
                                         <TextBlock Grid.Column="2"
                                                    Text="{Binding MontoMensual, StringFormat='{}{0:C2}'}"
                                                    VerticalAlignment="Center"/>
+
                                     </Grid>
+
                                 </Border>
+
                             </DataTemplate>
+
                         </ItemsControl.ItemTemplate>
+
                     </ItemsControl>
+
                 </ScrollViewer>
+
             </Grid>
+
         </Grid>
 
-        <!-- Overlay modal -->
+        <!-- Modal de administración de tarifas -->
+
         <Grid IsVisible="{Binding MostrandoFormulario}"
               Background="#99000000"
               ZIndex="10">
 
-            <Border MaxWidth="520"
-                    Width="520"
-                    MaxHeight="600"
+            <Border Width="680"
+                    MaxWidth="680"
+                    MaxHeight="760"
                     Margin="20"
                     Padding="24"
                     Background="#18181B"
@@ -93,9 +119,15 @@
                     VerticalAlignment="Center">
 
                 <ScrollViewer>
+
                     <views:NewTarifaView/>
+
                 </ScrollViewer>
+
             </Border>
+
         </Grid>
+
     </Grid>
+
 </UserControl>

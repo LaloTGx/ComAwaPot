@@ -129,6 +129,36 @@ namespace ComAwaPot.Migrations
                     b.ToTable("HistorialSituaciones");
                 });
 
+            modelBuilder.Entity("ComAwaPot.Models.HistorialTipoTarifa", b =>
+                {
+                    b.Property<int>("HistorialTipoTarifaId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("FechaFin")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("FechaInicio")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TomaId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("HistorialTipoTarifaId");
+
+                    b.HasIndex("TomaId")
+                        .IsUnique()
+                        .HasFilter("[FechaFin] IS NULL");
+
+                    b.HasIndex("TomaId", "FechaInicio")
+                        .IsUnique();
+
+                    b.ToTable("HistorialTiposTarifa");
+                });
+
             modelBuilder.Entity("ComAwaPot.Models.PagoAportacion", b =>
                 {
                     b.Property<int>("PagoAportacionId")
@@ -350,6 +380,17 @@ namespace ComAwaPot.Migrations
                     b.Navigation("Toma");
                 });
 
+            modelBuilder.Entity("ComAwaPot.Models.HistorialTipoTarifa", b =>
+                {
+                    b.HasOne("ComAwaPot.Models.Toma", "Toma")
+                        .WithMany("HistorialTiposTarifa")
+                        .HasForeignKey("TomaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Toma");
+                });
+
             modelBuilder.Entity("ComAwaPot.Models.PagoAportacion", b =>
                 {
                     b.HasOne("ComAwaPot.Models.AportacionExtraordinaria", "AportacionExtraordinaria")
@@ -439,6 +480,8 @@ namespace ComAwaPot.Migrations
             modelBuilder.Entity("ComAwaPot.Models.Toma", b =>
                 {
                     b.Navigation("HistorialSituaciones");
+
+                    b.Navigation("HistorialTiposTarifa");
 
                     b.Navigation("PagosTarifa");
 

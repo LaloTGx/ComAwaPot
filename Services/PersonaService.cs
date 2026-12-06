@@ -43,36 +43,47 @@ public class PersonaService
     }
 
     public async Task<bool> CrearConPrimeraTomaAsync(
-        Persona persona,
-        Toma toma)
-    {
-        using var db = new AppDbContext(_dbOptions);
+	    Persona persona,
+	    Toma toma)
+	{
+	    using var db = new AppDbContext(_dbOptions);
 
-        var contratoExiste = await db.Tomas
-            .AnyAsync(t => t.NumeroContrato == toma.NumeroContrato);
+	    var contratoExiste = await db.Tomas
+	        .AnyAsync(t => t.NumeroContrato == toma.NumeroContrato);
 
-        if (contratoExiste)
-        {
-            return false;
-        }
+	    if (contratoExiste)
+	    {
+	        return false;
+	    }
 
-        toma.FechaRegistro = DateTime.Today;
-        persona.Tomas.Add(toma);
+	    // Registrar la fecha de alta de la toma.
+	    toma.FechaRegistro = DateTime.Today;
 
-        db.Personas.Add(persona);
+	    persona.Tomas.Add(toma);
+	    db.Personas.Add(persona);
 
-        db.HistorialSituaciones.Add(new HistorialSituacion
-        {
-            Toma = toma,
-            Estado = toma.Estado,
-            FechaInicio = DateTime.Today,
-            FechaFin = null
-        });
+	    // Crear el historial inicial de situación.
+	    db.HistorialSituaciones.Add(new HistorialSituacion
+	    {
+	        Toma = toma,
+	        Estado = toma.Estado,
+	        FechaInicio = toma.FechaRegistro,
+	        FechaFin = null
+	    });
 
-        await db.SaveChangesAsync();
+	    // Crear el historial inicial de tipo de tarifa.
+	    db.HistorialTiposTarifa.Add(new HistorialTipoTarifa
+	    {
+	        Toma = toma,
+	        Tipo = toma.TipoTarifa,
+	        FechaInicio = toma.FechaRegistro,
+	        FechaFin = null
+	    });
 
-        return true;
-    }
+	    await db.SaveChangesAsync();
+
+	    return true;
+	}
 
     public async Task ActualizarAsync(Persona persona)
     {

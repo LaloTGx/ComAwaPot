@@ -21,6 +21,8 @@ public partial class PersonaDetalleViewModel : ObservableObject
 
     public event Func<Toma, Task>? SolicitarEditarToma;
 
+    public event Func<Toma, Task>? SolicitarPagosToma;
+
     public PersonaDetalleViewModel(PersonaService personaService)
     {
         _personaService = personaService;
@@ -76,4 +78,13 @@ public partial class PersonaDetalleViewModel : ObservableObject
             await SolicitarEditarToma(toma);
         }
     }
+
+    [RelayCommand]
+	private async Task VerPagos(Toma toma)
+	{
+	    if (SolicitarPagosToma is not null)
+	    {
+	        await SolicitarPagosToma(toma);
+	    }
+	}
 }

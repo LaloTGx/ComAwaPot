@@ -1,99 +1,345 @@
- <UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ComAwaPot.ViewModels"
              x:Class="ComAwaPot.Views.Tarifas.NewTarifaView"
              x:DataType="vm:TarifasViewModel">
 
     <UserControl.Styles>
+
+        <Style Selector="TextBlock.section-title">
+            <Setter Property="FontSize" Value="19"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+
         <Style Selector="TextBlock.field-label">
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Opacity" Value="0.7"/>
         </Style>
+
+        <Style Selector="Border.tariff-card">
+            <Setter Property="Background" Value="#202023"/>
+            <Setter Property="BorderBrush" Value="#3F3F46"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="16"/>
+        </Style>
+
     </UserControl.Styles>
 
-    <Grid RowDefinitions="Auto,*,Auto"
-          RowSpacing="20">
+    <StackPanel Spacing="20">
 
         <!-- Encabezado -->
+
         <StackPanel Spacing="4">
-            <TextBlock Text="Nueva tarifa"
-                       FontSize="26"
+
+            <TextBlock Text="Administración de tarifas"
+                       FontSize="25"
                        FontWeight="Bold"/>
 
-            <TextBlock Text="Configura la cuota mensual del comité."
-                       FontSize="14"
-                       Opacity="0.7"/>
+            <TextBlock Text="Registra nuevas cuotas y prepara las mensualidades del comité."
+                       FontSize="13"
+                       Opacity="0.7"
+                       TextWrapping="Wrap"/>
+
         </StackPanel>
 
-        <!-- Formulario -->
-        <Border Grid.Row="1"
-                Background="#18181B"
+        <!-- Administración de tarifas -->
+
+        <Border Background="#27272A"
+                BorderBrush="#3F3F46"
+                BorderThickness="1"
                 CornerRadius="8"
-                Padding="20">
+                Padding="18">
 
-            <StackPanel Spacing="14">
+            <StackPanel Spacing="16">
 
-                <TextBlock Text="Datos de la tarifa"
-                           FontSize="18"
-                           FontWeight="Bold"/>
+                <StackPanel Spacing="4">
 
-                <StackPanel Spacing="5">
-                    <TextBlock Text="Tipo de tarifa"
-                               Classes="field-label"/>
+                    <TextBlock Text="Nuevas tarifas"
+                               Classes="section-title"/>
 
-                    <ComboBox ItemsSource="{Binding Tipos}"
-                              SelectedItem="{Binding Tipo}"/>
+                    <TextBlock Text="Los nuevos importes comenzarán a aplicarse en el siguiente periodo."
+                               FontSize="12"
+                               Opacity="0.7"
+                               TextWrapping="Wrap"/>
+
+                    <TextBlock Text="Periodo de vigencia:"
+					           FontSize="12"
+					           Opacity="0.7"/>
+
+					<TextBlock Text="{Binding PeriodoNuevaTarifaTexto}"
+					           FontSize="13"
+					           FontWeight="SemiBold"
+					           Foreground="#60A5FA"/>
+
                 </StackPanel>
 
-                <StackPanel Spacing="5">
-                    <TextBlock Text="Periodo"
-                               Classes="field-label"/>
+                <!-- Tarifas -->
 
-                    <Grid ColumnDefinitions="*,*"
-                          ColumnSpacing="10">
+                <Grid ColumnDefinitions="*,*"
+                      ColumnSpacing="12">
 
-                        <ComboBox Grid.Column="0"
-                                  ItemsSource="{Binding Meses}"
-                                  SelectedItem="{Binding MesSeleccionado}"
-                                  PlaceholderText="Mes"/>
+                    <!-- Doméstica -->
 
-                        <ComboBox Grid.Column="1"
-                                  ItemsSource="{Binding Anios}"
-                                  SelectedItem="{Binding AnioSeleccionado}"
-                                  PlaceholderText="Año"/>
-                    </Grid>
-                </StackPanel>
+                    <Border Classes="tariff-card">
 
-                <StackPanel Spacing="5">
-                    <TextBlock Text="Monto mensual"
-                               Classes="field-label"/>
+                        <StackPanel Spacing="12">
 
-                    <NumericUpDown Value="{Binding MontoMensual}"
-                                   Minimum="0"
-                                   Increment="10"
-                                   FormatString="0.00"/>
-                </StackPanel>
+                            <TextBlock Text="Tarifa doméstica"
+                                       FontSize="16"
+                                       FontWeight="Bold"/>
 
-                <TextBlock Text="{Binding Mensaje}"
-                           Foreground="Tomato"
+                            <StackPanel Spacing="4">
+
+                                <TextBlock Text="Último importe registrado"
+                                           Classes="field-label"/>
+
+                                <TextBlock Text="{Binding MontoVigenteDomestica, StringFormat='{}{0:C2}'}"
+                                           FontSize="18"
+                                           FontWeight="SemiBold"/>
+
+                            </StackPanel>
+
+                            <StackPanel Spacing="5">
+
+                                <TextBlock Text="Nuevo importe"
+                                           Classes="field-label"/>
+
+                                <NumericUpDown Value="{Binding NuevoMontoTarifaDomestica}"
+                                               Minimum="0"
+                                               Increment="10"
+                                               FormatString="0.00"/>
+
+                                <TextBlock Text="Déjalo vacío si no deseas modificar esta tarifa."
+                                           FontSize="11"
+                                           Opacity="0.6"
+                                           TextWrapping="Wrap"/>
+
+                            </StackPanel>
+
+                        </StackPanel>
+
+                    </Border>
+
+                    <!-- Comercial -->
+
+                    <Border Grid.Column="1"
+                            Classes="tariff-card">
+
+                        <StackPanel Spacing="12">
+
+                            <TextBlock Text="Tarifa comercial"
+                                       FontSize="16"
+                                       FontWeight="Bold"/>
+
+                            <StackPanel Spacing="4">
+
+                                <TextBlock Text="Último importe registrado"
+                                           Classes="field-label"/>
+
+                                <TextBlock Text="{Binding MontoVigenteComercial, StringFormat='{}{0:C2}'}"
+                                           FontSize="18"
+                                           FontWeight="SemiBold"/>
+
+                            </StackPanel>
+
+                            <StackPanel Spacing="5">
+
+                                <TextBlock Text="Nuevo importe"
+                                           Classes="field-label"/>
+
+                                <NumericUpDown Value="{Binding NuevoMontoTarifaComercial}"
+                                               Minimum="0"
+                                               Increment="10"
+                                               FormatString="0.00"/>
+
+                                <TextBlock Text="Déjalo vacío si no deseas modificar esta tarifa."
+                                           FontSize="11"
+                                           Opacity="0.6"
+                                           TextWrapping="Wrap"/>
+
+                            </StackPanel>
+
+                        </StackPanel>
+
+                    </Border>
+
+                </Grid>
+
+                <TextBlock Text="Puedes modificar una sola tarifa o ambas. Los importes que no cambien conservarán su vigencia."
+                           FontSize="12"
+                           Opacity="0.7"
+                           TextWrapping="Wrap"/>
+
+                <!-- Resultado del registro -->
+
+                <TextBlock Text="{Binding MensajeRegistroTarifas}"
+                           Foreground="#FBBF24"
+                           FontSize="12"
+                           TextWrapping="Wrap"
+                           IsVisible="{Binding MensajeRegistroTarifas.Length}"/>
+
+                <!-- Registrar -->
+
+                <Button Content="Registrar cambios"
+                        Command="{Binding RegistrarCambiosTarifasCommand}"
+                        HorizontalAlignment="Right"
+                        Padding="18,10"/>
+
+            </StackPanel>
+
+        </Border>
+
+        <Border Height="1" Background="#3F3F46"/>
+
+        <!-- Preparación de mensualidades -->
+
+        <StackPanel Spacing="16">
+
+            <StackPanel Spacing="4">
+
+                <TextBlock Text="Preparación de mensualidades"
+                           Classes="section-title"/>
+
+                <TextBlock Text="Selecciona un periodo para consultar sus tarifas y preparar las mensualidades correspondientes."
+                           FontSize="12"
+                           Opacity="0.7"
                            TextWrapping="Wrap"/>
 
             </StackPanel>
-        </Border>
 
-        <!-- Botones -->
-        <StackPanel Grid.Row="2"
-                    Orientation="Horizontal"
+            <!-- Periodo -->
+
+            <Grid ColumnDefinitions="*,*"
+                  ColumnSpacing="12">
+
+                <StackPanel Spacing="6">
+
+                    <TextBlock Text="Mes"
+                               FontWeight="SemiBold"/>
+
+                    <ComboBox ItemsSource="{Binding Meses}"
+                              SelectedItem="{Binding MesGeneracionSeleccionado}"/>
+
+                </StackPanel>
+
+                <StackPanel Grid.Column="1"
+                            Spacing="6">
+
+                    <TextBlock Text="Año"
+                               FontWeight="SemiBold"/>
+
+                    <ComboBox ItemsSource="{Binding Anios}"
+                              SelectedItem="{Binding AnioGeneracionSeleccionado}"/>
+
+                </StackPanel>
+
+            </Grid>
+
+            <!-- Tarifas aplicables -->
+
+            <Grid ColumnDefinitions="*,*"
+                  ColumnSpacing="12">
+
+                <!-- Doméstica -->
+
+                <Border Classes="tariff-card">
+
+                    <StackPanel Spacing="8">
+
+                        <TextBlock Text="Tarifa doméstica"
+                                   FontSize="15"
+                                   FontWeight="Bold"/>
+
+                        <TextBlock Text="{Binding EstadoTarifaDomestica}"
+                                   FontSize="12"
+                                   Opacity="0.7"/>
+
+                        <TextBlock Text="{Binding MontoTarifaDomestica, StringFormat='{}{0:C2}'}"
+                                   FontSize="20"
+                                   FontWeight="SemiBold"
+                                   IsVisible="{Binding TarifaDomesticaConfigurada}"/>
+
+                        <TextBlock Text="No existe una tarifa histórica para este periodo."
+                                   FontSize="11"
+                                   Opacity="0.6"
+                                   TextWrapping="Wrap"
+                                   IsVisible="{Binding TarifaDomesticaPendiente}"/>
+
+                    </StackPanel>
+
+                </Border>
+
+                <!-- Comercial -->
+
+                <Border Grid.Column="1"
+                        Classes="tariff-card">
+
+                    <StackPanel Spacing="8">
+
+                        <TextBlock Text="Tarifa comercial"
+                                   FontSize="15"
+                                   FontWeight="Bold"/>
+
+                        <TextBlock Text="{Binding EstadoTarifaComercial}"
+                                   FontSize="12"
+                                   Opacity="0.7"/>
+
+                        <TextBlock Text="{Binding MontoTarifaComercial, StringFormat='{}{0:C2}'}"
+                                   FontSize="20"
+                                   FontWeight="SemiBold"
+                                   IsVisible="{Binding TarifaComercialConfigurada}"/>
+
+                        <TextBlock Text="No existe una tarifa histórica para este periodo."
+                                   FontSize="11"
+                                   Opacity="0.6"
+                                   TextWrapping="Wrap"
+                                   IsVisible="{Binding TarifaComercialPendiente}"/>
+
+                    </StackPanel>
+
+                </Border>
+
+            </Grid>
+
+            <!-- Consulta -->
+
+            <TextBlock Text="Comprobando las tarifas del periodo..."
+                       FontSize="12"
+                       Opacity="0.7"
+                       IsVisible="{Binding EstaComprobandoTarifas}"/>
+
+            <TextBlock Text="La preparación utilizará los importes correspondientes al periodo seleccionado. Las mensualidades previamente asignadas no se duplicarán."
+                       FontSize="12"
+                       Opacity="0.7"
+                       TextWrapping="Wrap"/>
+
+            <!-- Resultado de preparación -->
+
+            <TextBlock Text="{Binding MensajeGeneracion}"
+                       Foreground="#FBBF24"
+                       FontSize="12"
+                       TextWrapping="Wrap"
+                       IsVisible="{Binding MensajeGeneracion.Length}"/>
+
+            <!-- Acción -->
+
+            <Button Content="Preparar mensualidades"
+                    Command="{Binding GenerarMensualidadesCommand}"
                     HorizontalAlignment="Right"
-                    Spacing="12">
-
-            <Button Content="Cancelar"
-                    Command="{Binding CancelarCommand}"
                     Padding="18,10"/>
 
-            <Button Content="Guardar"
-                    Command="{Binding GuardarCommand}"
-                    Padding="18,10"/>
         </StackPanel>
-    </Grid>
+
+        <Border Height="1" Background="#3F3F46"/>
+
+        <!-- Cerrar modal -->
+
+        <Button Content="Cerrar"
+                Command="{Binding CancelarCommand}"
+                HorizontalAlignment="Right"
+                Padding="18,10"/>
+
+    </StackPanel>
+
 </UserControl>

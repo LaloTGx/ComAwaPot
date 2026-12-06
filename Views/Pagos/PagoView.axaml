@@ -1,0 +1,298 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="using:ComAwaPot.Models"
+             xmlns:vm="using:ComAwaPot.ViewModels"
+             x:Class="ComAwaPot.Views.Pagos.PagoView"
+             x:DataType="vm:PagoViewModel">
+
+    <Grid>
+
+        <!-- Historial de mensualidades -->
+
+        <Grid RowDefinitions="Auto,Auto,*">
+
+            <!-- Encabezado -->
+
+            <StackPanel Spacing="5">
+
+                <TextBlock Text="Historial de mensualidades"
+                           FontSize="25"
+                           FontWeight="Bold"/>
+
+                <TextBlock Text="Consulta las mensualidades y registra sus pagos."
+                           Opacity="0.7"/>
+
+            </StackPanel>
+
+            <!-- Datos de la toma -->
+
+            <Border Grid.Row="1"
+                    Background="#27272A"
+                    CornerRadius="8"
+                    Padding="16"
+                    Margin="0,20,0,20">
+
+                <Grid ColumnDefinitions="*,*"
+                      RowDefinitions="Auto,Auto"
+                      RowSpacing="10">
+
+                    <StackPanel Spacing="4">
+
+                        <TextBlock Text="Número de contrato"
+                                   Opacity="0.6"
+                                   FontSize="12"/>
+
+                        <TextBlock Text="{Binding TomaActual.NumeroContrato}"
+                                   FontWeight="Bold"/>
+
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1"
+                                Spacing="4">
+
+                        <TextBlock Text="Calle"
+                                   Opacity="0.6"
+                                   FontSize="12"/>
+
+                        <TextBlock Text="{Binding TomaActual.Calle}"
+                                   FontWeight="Bold"/>
+
+                    </StackPanel>
+
+                </Grid>
+
+            </Border>
+
+            <!-- Historial -->
+
+            <Grid Grid.Row="2"
+                  RowDefinitions="Auto,*">
+
+                <Border Background="#27272A"
+                        CornerRadius="6,6,0,0"
+                        Padding="12">
+
+                    <Grid ColumnDefinitions="*,*,*,Auto">
+
+                        <TextBlock Text="Periodo"
+                                   FontWeight="Bold"/>
+
+                        <TextBlock Grid.Column="1"
+                                   Text="Importe"
+                                   FontWeight="Bold"/>
+
+                        <TextBlock Grid.Column="2"
+                                   Text="Estado"
+                                   FontWeight="Bold"/>
+
+                        <TextBlock Grid.Column="3"
+                                   Text="Acción"
+                                   FontWeight="Bold"
+                                   Width="100"
+                                   TextAlignment="Center"/>
+
+                    </Grid>
+
+                </Border>
+
+                <ScrollViewer Grid.Row="1">
+
+                    <ItemsControl ItemsSource="{Binding Mensualidades}">
+
+                        <ItemsControl.ItemTemplate>
+
+                            <DataTemplate x:DataType="models:EstadoPeriodoInfo">
+
+                                <Border BorderBrush="#3F3F46"
+                                        BorderThickness="0,0,0,1"
+                                        Padding="12">
+
+                                    <Grid ColumnDefinitions="*,*,*,Auto">
+
+                                        <TextBlock Text="{Binding Periodo, StringFormat='{}{0:MMMM yyyy}'}"
+                                                   VerticalAlignment="Center"/>
+
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding Monto, StringFormat='{}{0:C2}'}"
+                                                   VerticalAlignment="Center"/>
+
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding Estado}"
+                                                   VerticalAlignment="Center"/>
+
+                                        <Grid Grid.Column="3"
+                                              Width="100">
+
+                                            <Button Content="Pagar"
+                                                    Padding="12,6"
+                                                    HorizontalAlignment="Center"
+                                                    Command="{Binding $parent[ItemsControl].DataContext.PagarCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    IsVisible="{Binding PuedePagarse}"/>
+
+                                            <TextBlock Text="—"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"
+                                                       IsVisible="{Binding EstaPagado}"/>
+
+                                        </Grid>
+
+                                    </Grid>
+
+                                </Border>
+
+                            </DataTemplate>
+
+                        </ItemsControl.ItemTemplate>
+
+                    </ItemsControl>
+
+                </ScrollViewer>
+
+            </Grid>
+
+        </Grid>
+
+        <!-- Modal de confirmación del pago -->
+
+        <Grid IsVisible="{Binding MostrandoDetallesPago}"
+              Background="#99000000"
+              ZIndex="10">
+
+            <!-- Fondo -->
+
+            <Border Background="Transparent"/>
+
+            <!-- Contenedor -->
+
+            <Border Width="480"
+                    MaxWidth="480"
+                    Margin="20"
+                    Padding="28"
+                    Background="#18181B"
+                    BorderBrush="#404040"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+
+                <StackPanel Spacing="18">
+
+                    <!-- Encabezado -->
+
+                    <StackPanel Spacing="5">
+
+                        <TextBlock Text="Detalles del pago"
+                                   FontSize="24"
+                                   FontWeight="Bold"/>
+
+                        <TextBlock Text="Verifica la información antes de registrar el pago."
+                                   Opacity="0.7"
+                                   TextWrapping="Wrap"/>
+
+                    </StackPanel>
+
+                    <!-- Información -->
+
+                    <Border Background="#27272A"
+                            CornerRadius="8"
+                            Padding="18">
+
+                        <StackPanel Spacing="16">
+
+                            <StackPanel Spacing="4">
+
+                                <TextBlock Text="Número de contrato"
+                                           FontSize="12"
+                                           Opacity="0.6"/>
+
+                                <TextBlock Text="{Binding TomaActual.NumeroContrato}"
+                                           FontWeight="Bold"/>
+
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+
+                                <TextBlock Text="Calle"
+                                           FontSize="12"
+                                           Opacity="0.6"/>
+
+                                <TextBlock Text="{Binding TomaActual.Calle}"
+                                           FontWeight="Bold"/>
+
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+
+                                <TextBlock Text="Periodo"
+                                           FontSize="12"
+                                           Opacity="0.6"/>
+
+                                <TextBlock Text="{Binding MensualidadSeleccionada.Periodo, StringFormat='{}{0:MMMM yyyy}'}"
+                                           FontWeight="Bold"/>
+
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+
+                                <TextBlock Text="Importe"
+                                           FontSize="12"
+                                           Opacity="0.6"/>
+
+                                <TextBlock Text="{Binding MensualidadSeleccionada.Monto, StringFormat='{}{0:C2}'}"
+                                           FontSize="22"
+                                           FontWeight="Bold"/>
+
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+
+                                <TextBlock Text="Estado actual"
+                                           FontSize="12"
+                                           Opacity="0.6"/>
+
+                                <TextBlock Text="{Binding MensualidadSeleccionada.Estado}"
+                                           FontWeight="Bold"/>
+
+                            </StackPanel>
+
+                        </StackPanel>
+
+                    </Border>
+
+                    <!-- Mensaje de error -->
+
+                    <TextBlock Text="{Binding MensajeError}"
+                               Foreground="#F87171"
+                               TextWrapping="Wrap"
+                               IsVisible="{Binding MensajeError.Length,
+                                                   Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
+                    <!-- Acciones -->
+
+                    <Grid ColumnDefinitions="*,*"
+                          ColumnSpacing="12">
+
+                        <Button Grid.Column="0"
+                                Content="Cancelar"
+                                Command="{Binding CancelarPagoCommand}"
+                                IsEnabled="{Binding !ProcesandoPago}"
+                                Padding="14,10"/>
+
+                        <Button Grid.Column="1"
+                                Content="Confirmar pago"
+                                Command="{Binding ConfirmarPagoCommand}"
+                                IsEnabled="{Binding !ProcesandoPago}"
+                                Padding="14,10"/>
+
+                    </Grid>
+
+                </StackPanel>
+
+            </Border>
+
+        </Grid>
+
+    </Grid>
+
+</UserControl>
