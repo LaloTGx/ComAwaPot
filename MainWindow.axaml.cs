@@ -51,14 +51,4 @@ public partial class MainWindow : Window
 	    }
 	}
 
-    private void CerrarPagosToma_Click(
-	    object? sender,
-	    PointerPressedEventArgs e)
-	{
-	    if (DataContext is MainWindowViewModel viewModel)
-	    {
-	        viewModel.CerrarPagosToma();
-	    }
-	}
-
 }

@@ -32,9 +32,6 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private bool mostrarEditarToma;
 
-    [ObservableProperty]
-    private bool mostrarPagosToma;
-
     public MainWindowViewModel(
         PersonasViewModel personasViewModel,
         TomasViewModel tomasViewModel,
@@ -84,9 +81,9 @@ public partial class MainWindowViewModel : ObservableObject
         _personaDetalleViewModel.SolicitarEditarPersona += AbrirEditarPersonaAsync;
         _personaDetalleViewModel.SolicitarEditarToma += AbrirEditarTomaAsync;
 
-        // Pagos
-        _personaDetalleViewModel.SolicitarPagosToma += AbrirPagosTomaAsync;
-        _pagoViewModel.SolicitarCerrar += CerrarPagosTomaAsync;
+        // Historial de mensualidades
+	    _personaDetalleViewModel.SolicitarPagosToma += AbrirHistorialTomaAsync;
+	    _pagoViewModel.SolicitarCerrar += RegresarADetallePersonaAsync;
 
         currentViewModel = new HomeViewModel();
     }
@@ -271,23 +268,17 @@ public partial class MainWindowViewModel : ObservableObject
 	    CurrentViewModel = _tarifasViewModel;
 	}
 
-    private async Task AbrirPagosTomaAsync(Toma toma)
+    private async Task AbrirHistorialTomaAsync(Toma toma)
 	{
 	    await _pagoViewModel.CargarMensualidadesAsync(toma);
 
-	    MostrarPagosToma = true;
+	    CurrentViewModel = _pagoViewModel;
 	}
 
-	private Task CerrarPagosTomaAsync()
+	private Task RegresarADetallePersonaAsync()
 	{
-	    MostrarPagosToma = false;
+	    CurrentViewModel = _personaDetalleViewModel;
 
 	    return Task.CompletedTask;
-	}
-
-	[RelayCommand]
-	public void CerrarPagosToma()
-	{
-	    MostrarPagosToma = false;
 	}
 }

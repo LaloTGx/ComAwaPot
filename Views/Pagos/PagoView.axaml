@@ -13,16 +13,26 @@
 
             <!-- Encabezado -->
 
-            <StackPanel Spacing="5">
+            <Grid ColumnDefinitions="*,Auto"
+			      VerticalAlignment="Center">
+			    <StackPanel Grid.Column="0"
+			                Spacing="5">
 
-                <TextBlock Text="Historial de mensualidades"
-                           FontSize="25"
-                           FontWeight="Bold"/>
+			        <TextBlock Text="Historial de mensualidades"
+			                   FontSize="25"
+			                   FontWeight="Bold"/>
 
-                <TextBlock Text="Consulta las mensualidades y registra sus pagos."
-                           Opacity="0.7"/>
+			        <TextBlock Text="Consulta las mensualidades y registra sus pagos."
+			                   Opacity="0.7"/>
 
-            </StackPanel>
+			    </StackPanel>
+
+			    <Button Grid.Column="1"
+			            Content="Regresar"
+			            Command="{Binding CerrarCommand}"
+			            Padding="18,9"
+			            VerticalAlignment="Center"/>
+			</Grid>
 
             <!-- Datos de la toma -->
 
