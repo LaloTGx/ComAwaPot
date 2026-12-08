@@ -8,5 +8,11 @@ public enum ResultadoPago
     PeriodoNoElegible,
     PeriodoDuplicado,
     PeriodoYaPagado,
-    SinTarifaConfigurada
+    SinTarifaConfigurada,
+
+    PeriodosNoConsecutivos,
+    TomaBajaDefinitiva,
+    TomaBajaTemporalNoPermiteAnticipos,
+    AdeudosHistoricosPendientes,
+    PeriodoFueraDelAnioActual
 }

@@ -14,6 +14,8 @@ public class AppDbContext : DbContext
 
     public DbSet<Toma> Tomas => Set<Toma>();
 
+    public DbSet<Calle> Calles => Set<Calle>();
+
     public DbSet<HistorialSituacion> HistorialSituaciones => Set<HistorialSituacion>();
 
     public DbSet<Tarifa> Tarifas => Set<Tarifa>();
@@ -81,6 +83,14 @@ public class AppDbContext : DbContext
 		    .HasMany(t => t.HistorialTiposTarifa)
 		    .WithOne(h => h.Toma)
 		    .HasForeignKey(h => h.TomaId)
+		    .OnDelete(DeleteBehavior.Restrict);
+
+        // Calle → Toma
+
+		modelBuilder.Entity<Calle>()
+		    .HasMany(c => c.Tomas)
+		    .WithOne(t => t.CalleCatalogo)
+		    .HasForeignKey(t => t.CalleId)
 		    .OnDelete(DeleteBehavior.Restrict);
 
         // HistorialTipoTarifa: evitar inicios duplicados
@@ -177,6 +187,12 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<TarifaToma>()
             .HasIndex(tt => new { tt.TomaId, tt.TarifaId })
             .IsUnique();
+
+		// Calle: evitar nombres duplicados
+
+		modelBuilder.Entity<Calle>()
+		    .HasIndex(c => c.Nombre)
+		    .IsUnique();
 
         // AportacionPersona: evitar personas duplicadas
 

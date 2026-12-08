@@ -1,21 +1,149 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="ComAwaPot.Views.Home.HomeView">
+             xmlns:vm="using:ComAwaPot.ViewModels"
+             x:Class="ComAwaPot.Views.Home.HomeView"
+             x:DataType="vm:HomeViewModel">
 
-    <StackPanel Spacing="12">
+    <ScrollViewer>
+        <StackPanel Spacing="24"
+                    Margin="24">
 
-        <TextBlock Text="Inicio"
-                   FontSize="32"
-                   FontWeight="Bold"/>
+            <!-- Encabezado -->
+            <StackPanel Spacing="6">
 
-        <TextBlock Text="Bienvenido a ComAwaPot"
-                   FontSize="18"
-                   Opacity="0.8"/>
+                <TextBlock Text="Inicio"
+                           FontSize="32"
+                           FontWeight="Bold"/>
 
-        <TextBlock Text="Administración del comité de agua"
-                   FontSize="14"
-                   Opacity="0.6"/>
+                <TextBlock Text="Bienvenido a ComAwaPot"
+                           FontSize="18"
+                           Opacity="0.8"/>
 
-    </StackPanel>
+                <TextBlock Text="Administración del comité de agua"
+                           FontSize="14"
+                           Opacity="0.6"/>
+
+            </StackPanel>
+
+            <!-- Indicadores -->
+            <Grid ColumnDefinitions="*,*"
+                  RowDefinitions="Auto,Auto"
+                  ColumnSpacing="16"
+                  RowSpacing="16">
+
+                <!-- Tomas registradas -->
+                <Border Grid.Row="0"
+                        Grid.Column="0"
+                        Background="#202A38"
+                        CornerRadius="10"
+                        Padding="20">
+
+                    <StackPanel Spacing="12">
+
+                        <TextBlock Text="Tomas registradas"
+                                   FontSize="16"
+                                   Opacity="0.8"/>
+
+                        <TextBlock Text="{Binding Indicadores.TotalTomas}"
+                                   FontSize="36"
+                                   FontWeight="Bold"/>
+
+                        <TextBlock Text="Contratos sin baja definitiva"
+                                   FontSize="13"
+                                   Opacity="0.6"/>
+
+                    </StackPanel>
+
+                </Border>
+
+                <!-- Personas registradas -->
+                <Border Grid.Row="0"
+                        Grid.Column="1"
+                        Background="#202A38"
+                        CornerRadius="10"
+                        Padding="20">
+
+                    <StackPanel Spacing="12">
+
+                        <TextBlock Text="Personas registradas"
+                                   FontSize="16"
+                                   Opacity="0.8"/>
+
+                        <TextBlock Text="{Binding Indicadores.TotalPersonas}"
+                                   FontSize="36"
+                                   FontWeight="Bold"/>
+
+                        <TextBlock Text="Personas con servicio vigente"
+                                   FontSize="13"
+                                   Opacity="0.6"/>
+
+                    </StackPanel>
+
+                </Border>
+
+                <!-- Personas con adeudo -->
+                <Border Grid.Row="1"
+                        Grid.Column="0"
+                        Background="#382426"
+                        CornerRadius="10"
+                        Padding="20">
+
+                    <StackPanel Spacing="12">
+
+                        <TextBlock Text="Personas con adeudo"
+                                   FontSize="16"
+                                   Opacity="0.8"/>
+
+                        <TextBlock Text="{Binding Indicadores.PersonasConAdeudo}"
+                                   FontSize="36"
+                                   FontWeight="Bold"/>
+
+                        <TextBlock Text="Con al menos una mensualidad vencida"
+                                   FontSize="13"
+                                   Opacity="0.7"/>
+
+                    </StackPanel>
+
+                </Border>
+
+                <!-- Personas pendientes -->
+                <Border Grid.Row="1"
+                        Grid.Column="1"
+                        Background="#383224"
+                        CornerRadius="10"
+                        Padding="20">
+
+                    <StackPanel Spacing="12">
+
+                        <TextBlock Text="Personas pendientes"
+                                   FontSize="16"
+                                   Opacity="0.8"/>
+
+                        <TextBlock Text="{Binding Indicadores.PersonasPendientes}"
+                                   FontSize="36"
+                                   FontWeight="Bold"/>
+
+                        <TextBlock Text="Con mensualidad del mes sin pagar"
+                                   FontSize="13"
+                                   Opacity="0.7"/>
+
+                    </StackPanel>
+
+                </Border>
+
+            </Grid>
+
+            <!-- Actualizar información -->
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right">
+
+                <Button Content="Actualizar indicadores"
+                        Command="{Binding CargarIndicadoresCommand}"
+                        Padding="16,10"/>
+
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
 
 </UserControl>

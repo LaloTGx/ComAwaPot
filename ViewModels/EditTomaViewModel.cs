@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using ComAwaPot.Models;
 using ComAwaPot.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -9,21 +10,23 @@ namespace ComAwaPot.ViewModels;
 public partial class EditTomaViewModel : ObservableObject
 {
     private readonly TomaService _tomaService;
+    private readonly CalleService _calleService;
 
     private int _tomaId;
 
     public static Situacion[] Estados { get; } =
         Enum.GetValues<Situacion>();
 
-    public event Func<Task>? TomaActualizada;
+    public ObservableCollection<Calle> Calles { get; } = [];
 
+    public event Func<Task>? TomaActualizada;
     public event Func<Task>? CancelarSolicitado;
 
     [ObservableProperty]
     private int numeroContrato;
 
     [ObservableProperty]
-    private string calle = string.Empty;
+    private Calle? calleSeleccionada;
 
     [ObservableProperty]
     private int numExt;
@@ -37,31 +40,48 @@ public partial class EditTomaViewModel : ObservableObject
     [ObservableProperty]
     private string mensajeError = string.Empty;
 
-    public EditTomaViewModel(TomaService tomaService)
+    public EditTomaViewModel(
+        TomaService tomaService,
+        CalleService calleService)
     {
         _tomaService = tomaService;
+        _calleService = calleService;
     }
 
-    public void PrepararParaToma(Toma toma)
+    public async Task PrepararParaTomaAsync(Toma toma)
     {
         _tomaId = toma.TomaId;
 
         NumeroContrato = toma.NumeroContrato;
-        Calle = toma.Calle;
         NumExt = toma.NumExt;
         Estado = toma.Estado;
         TipoTarifa = toma.TipoTarifa;
 
         MensajeError = string.Empty;
+
+        await CargarCallesAsync();
+
+        CalleSeleccionada = Calles.FirstOrDefault(
+            c => c.CalleId == toma.CalleId);
+    }
+
+    private async Task CargarCallesAsync()
+    {
+        var calles = await _calleService.ObtenerTodasAsync();
+
+        Calles.Clear();
+
+        foreach (var calle in calles)
+            Calles.Add(calle);
     }
 
     [RelayCommand]
-	private void AlternarTipoTarifa()
-	{
-	    TipoTarifa = TipoTarifa == TipoTarifaEnum.Domestica
-	        ? TipoTarifaEnum.Comercial
-	        : TipoTarifaEnum.Domestica;
-	}
+    private void AlternarTipoTarifa()
+    {
+        TipoTarifa = TipoTarifa == TipoTarifaEnum.Domestica
+            ? TipoTarifaEnum.Comercial
+            : TipoTarifaEnum.Domestica;
+    }
 
     [RelayCommand]
     private async Task Cancelar()
@@ -87,9 +107,9 @@ public partial class EditTomaViewModel : ObservableObject
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(Calle))
+        if (CalleSeleccionada is null)
         {
-            MensajeError = "Ingresa la calle.";
+            MensajeError = "Selecciona una calle.";
             return;
         }
 
@@ -103,7 +123,10 @@ public partial class EditTomaViewModel : ObservableObject
         {
             TomaId = _tomaId,
             NumeroContrato = NumeroContrato,
-            Calle = Calle.Trim(),
+
+            CalleId = CalleSeleccionada.CalleId,
+            Calle = CalleSeleccionada.Nombre,
+
             NumExt = NumExt,
             TipoTarifa = TipoTarifa
         };
@@ -119,6 +142,7 @@ public partial class EditTomaViewModel : ObservableObject
                 "No se pudieron guardar los cambios. " +
                 "Verifica que el contrato no esté registrado " +
                 "y vuelve a intentarlo.";
+
             return;
         }
 

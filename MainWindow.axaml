@@ -6,6 +6,7 @@
         xmlns:home="using:ComAwaPot.Views.Home"
         xmlns:personas="using:ComAwaPot.Views.Personas"
         xmlns:tomas="using:ComAwaPot.Views.Tomas"
+        xmlns:calles="using:ComAwaPot.Views.Calles"
         xmlns:tarifas="using:ComAwaPot.Views.Tarifas"
         xmlns:pagos="using:ComAwaPot.Views.Pagos"
         mc:Ignorable="d"
@@ -71,6 +72,10 @@
         <DataTemplate DataType="vm:NewTomaViewModel">
             <tomas:NewTomaView />
         </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:CallesViewModel}">
+		    <calles:CallesView />
+		</DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:TarifasViewModel}">
             <tarifas:TarifasView />
@@ -142,13 +147,14 @@
 
                         <Separator/>
 
-                        <Button Classes="menu-button"
-                                Content="Aportaciones"/>
+						<Button Classes="menu-button"
+						        Content="Calles"
+						        Command="{Binding MostrarCallesCommand}"/>
 
                         <Separator/>
 
                         <Button Classes="menu-button"
-                                Content="Reportes"/>
+                                Content="Aportaciones"/>
 
                     </StackPanel>
 

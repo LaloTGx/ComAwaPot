@@ -6,11 +6,13 @@ namespace ComAwaPot.ViewModels;
 
 public partial class MainWindowViewModel : ObservableObject
 {
+    private readonly HomeViewModel _homeViewModel;
     private readonly PersonasViewModel _personasViewModel;
     private readonly PersonaDetalleViewModel _personaDetalleViewModel;
     private readonly TomasViewModel _tomasViewModel;
     private readonly NewTomaViewModel _newTomaViewModel;
     private readonly EditTomaViewModel _editTomaViewModel;
+    private readonly CallesViewModel _callesViewModel;
     private readonly NewPersonaViewModel _newPersonaViewModel;
     private readonly EditPersonaViewModel _editPersonaViewModel;
     private readonly TarifasViewModel _tarifasViewModel;
@@ -33,6 +35,7 @@ public partial class MainWindowViewModel : ObservableObject
     private bool mostrarEditarToma;
 
     public MainWindowViewModel(
+        HomeViewModel homeViewModel,
         PersonasViewModel personasViewModel,
         TomasViewModel tomasViewModel,
         PersonaDetalleViewModel personaDetalleViewModel,
@@ -40,9 +43,11 @@ public partial class MainWindowViewModel : ObservableObject
         NewPersonaViewModel newPersonaViewModel,
         EditPersonaViewModel editPersonaViewModel,
         EditTomaViewModel editTomaViewModel,
+        CallesViewModel callesViewModel,
         TarifasViewModel tarifasViewModel,
         PagoViewModel pagoViewModel)
     {
+        _homeViewModel = homeViewModel;
         _personasViewModel = personasViewModel;
         _personaDetalleViewModel = personaDetalleViewModel;
         _tomasViewModel = tomasViewModel;
@@ -68,6 +73,9 @@ public partial class MainWindowViewModel : ObservableObject
         _editTomaViewModel.TomaActualizada += TomaActualizadaAsync;
         _editTomaViewModel.CancelarSolicitado += CerrarEditarTomaAsync;
 
+        // Administracion de Calles
+        _callesViewModel = callesViewModel;
+
         // Nueva Persona
         _newPersonaViewModel.PersonaCreada += PersonaCreadaAsync;
         _newPersonaViewModel.CancelarSolicitado += CerrarNuevaPersonaAsync;
@@ -85,7 +93,7 @@ public partial class MainWindowViewModel : ObservableObject
 	    _personaDetalleViewModel.SolicitarPagosToma += AbrirHistorialTomaAsync;
 	    _pagoViewModel.SolicitarCerrar += RegresarADetallePersonaAsync;
 
-        currentViewModel = new HomeViewModel();
+        currentViewModel = _homeViewModel;
     }
 
     public NewPersonaViewModel NewPersonaViewModel =>
@@ -103,11 +111,13 @@ public partial class MainWindowViewModel : ObservableObject
     public PagoViewModel PagoViewModel =>
         _pagoViewModel;
 
+
     [RelayCommand]
-    private void MostrarInicio()
-    {
-        CurrentViewModel = new HomeViewModel();
-    }
+	private void MostrarInicio()
+	{
+	    CurrentViewModel = _homeViewModel;
+	    _ = _homeViewModel.CargarIndicadoresCommand.ExecuteAsync(null);
+	}
 
     [RelayCommand]
     public async Task MostrarPersonas()
@@ -152,13 +162,10 @@ public partial class MainWindowViewModel : ObservableObject
             _personaDetalleViewModel.Persona.PersonaId);
     }
 
-	private async Task AbrirEditarTomaAsync(Toma toma)
+    private async Task AbrirEditarTomaAsync(Toma toma)
 	{
-	    _editTomaViewModel.PrepararParaToma(toma);
-
+	    await _editTomaViewModel.PrepararParaTomaAsync(toma);
 	    MostrarEditarToma = true;
-
-	    await Task.CompletedTask;
 	}
 
 	private async Task TomaActualizadaAsync()
@@ -197,6 +204,13 @@ public partial class MainWindowViewModel : ObservableObject
     {
         MostrarNuevaToma = false;
     }
+
+    [RelayCommand]
+	private async Task MostrarCalles()
+	{
+	    await _callesViewModel.CargarCallesAsync();
+	    CurrentViewModel = _callesViewModel;
+	}
 
     private async Task AbrirNuevaPersonaAsync()
     {

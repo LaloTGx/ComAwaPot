@@ -24,7 +24,9 @@ public App()
 
     services.AddTransient<PersonaService>();
     services.AddTransient<TomaService>();
+    services.AddTransient<CalleService>();
     services.AddTransient<TarifaService>();
+    services.AddTransient<DashboardService>();
 
     services.AddTransient<MainWindowViewModel>();
 
@@ -37,11 +39,15 @@ public App()
     services.AddTransient<NewTomaViewModel>();
     services.AddTransient<EditTomaViewModel>();
 
+    services.AddTransient<CallesViewModel>();
+
     services.AddTransient<TarifasViewModel>();
 
     services.AddTransient<MensualidadService>();
 	services.AddTransient<PagoService>();
 	services.AddTransient<PagoViewModel>();
+
+    services.AddTransient<HomeViewModel>();
 
     Services = services.BuildServiceProvider();
 }

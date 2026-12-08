@@ -125,9 +125,9 @@
 
     <!-- Calle -->
     <TextBlock Grid.Column="1"
-               Text="{Binding Calle}"
-               VerticalAlignment="Center"
-               Margin="14"/>
+            Text="{Binding CalleCatalogo.Nombre}"
+            VerticalAlignment="Center"
+            Margin="14"/>
 
     <!-- Número exterior -->
     <TextBlock Grid.Column="2"

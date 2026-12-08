@@ -24,13 +24,14 @@ public class PersonaService
     }
 
     public async Task<Persona?> ObtenerPorIdAsync(int personaId)
-    {
-        using var db = new AppDbContext(_dbOptions);
+	{
+	    using var db = new AppDbContext(_dbOptions);
 
-        return await db.Personas
-            .Include(p => p.Tomas)
-            .FirstOrDefaultAsync(p => p.PersonaId == personaId);
-    }
+	    return await db.Personas
+	        .Include(p => p.Tomas)
+	            .ThenInclude(t => t.CalleCatalogo)
+	        .FirstOrDefaultAsync(p => p.PersonaId == personaId);
+	}
 
     public async Task<Persona> CrearAsync(Persona persona)
     {

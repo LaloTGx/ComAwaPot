@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ComAwaPot.ViewModels"
+             xmlns:models="using:ComAwaPot.Models"
              x:Class="ComAwaPot.Views.Tomas.NewTomaView"
              x:DataType="vm:NewTomaViewModel">
 
@@ -94,17 +95,26 @@
                 </StackPanel>
 
                 <!-- Calle -->
-                <StackPanel Grid.Row="2"
-                            Grid.Column="0"
-                            Spacing="5">
+				<StackPanel Grid.Row="2"
+				            Grid.Column="0"
+				            Spacing="5">
 
-                    <TextBlock Text="Calle"
-                               Classes="field-label"/>
+				    <TextBlock Text="Calle"
+				               Classes="field-label"/>
 
-                    <TextBox Text="{Binding Calle}"
-                             PlaceholderText="Calle"/>
+				    <ComboBox ItemsSource="{Binding Calles}"
+				              SelectedItem="{Binding CalleSeleccionada}"
+				              PlaceholderText="Selecciona una calle">
 
-                </StackPanel>
+				        <ComboBox.ItemTemplate>
+				            <DataTemplate x:DataType="models:Calle">
+				                <TextBlock Text="{Binding Nombre}"/>
+				            </DataTemplate>
+				        </ComboBox.ItemTemplate>
+
+				    </ComboBox>
+
+				</StackPanel>
 
                 <!-- Número -->
                 <StackPanel Grid.Row="2"

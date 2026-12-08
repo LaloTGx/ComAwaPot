@@ -76,6 +76,24 @@ namespace ComAwaPot.Migrations
                     b.ToTable("AportacionesPersonas");
                 });
 
+            modelBuilder.Entity("ComAwaPot.Models.Calle", b =>
+                {
+                    b.Property<int>("CalleId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("CalleId");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("Calles");
+                });
+
             modelBuilder.Entity("ComAwaPot.Models.DetallePagoTarifa", b =>
                 {
                     b.Property<int>("DetallePagoTarifaId")
@@ -297,6 +315,9 @@ namespace ComAwaPot.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("CalleId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Estado")
                         .HasColumnType("INTEGER");
 
@@ -318,6 +339,8 @@ namespace ComAwaPot.Migrations
                     b.HasKey("TomaId");
 
                     b.HasIndex("Calle");
+
+                    b.HasIndex("CalleId");
 
                     b.HasIndex("NumeroContrato")
                         .IsUnique();
@@ -442,11 +465,18 @@ namespace ComAwaPot.Migrations
 
             modelBuilder.Entity("ComAwaPot.Models.Toma", b =>
                 {
+                    b.HasOne("ComAwaPot.Models.Calle", "CalleCatalogo")
+                        .WithMany("Tomas")
+                        .HasForeignKey("CalleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("ComAwaPot.Models.Persona", "Persona")
                         .WithMany("Tomas")
                         .HasForeignKey("PersonaId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("CalleCatalogo");
 
                     b.Navigation("Persona");
                 });
@@ -456,6 +486,11 @@ namespace ComAwaPot.Migrations
                     b.Navigation("Pagos");
 
                     b.Navigation("Personas");
+                });
+
+            modelBuilder.Entity("ComAwaPot.Models.Calle", b =>
+                {
+                    b.Navigation("Tomas");
                 });
 
             modelBuilder.Entity("ComAwaPot.Models.PagoTarifa", b =>

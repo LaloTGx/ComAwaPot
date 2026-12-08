@@ -55,12 +55,14 @@ public partial class TomasViewModel : ObservableObject
             ? Tomas
             : Tomas.Where(t =>
                 t.NumeroContrato.ToString().Contains(texto) ||
+
                 t.Persona.NombreCompleto.Contains(
                     texto,
                     StringComparison.OrdinalIgnoreCase) ||
-                t.Calle.Contains(
+
+                (t.CalleCatalogo?.Nombre?.Contains(
                     texto,
-                    StringComparison.OrdinalIgnoreCase));
+                    StringComparison.OrdinalIgnoreCase) ?? false));
 
         TomasFiltradas.Clear();
 
@@ -71,13 +73,13 @@ public partial class TomasViewModel : ObservableObject
     }
 
     [RelayCommand]
-	private async Task SeleccionarToma(Toma toma)
-	{
-	    TomaSeleccionada = toma;
+    private async Task SeleccionarToma(Toma toma)
+    {
+        TomaSeleccionada = toma;
 
-	    if (SolicitarDetallePersona is not null)
-	    {
-	        await SolicitarDetallePersona(toma.PersonaId);
-	    }
-	}
+        if (SolicitarDetallePersona is not null)
+        {
+            await SolicitarDetallePersona(toma.PersonaId);
+        }
+    }
 }
