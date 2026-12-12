@@ -9,7 +9,8 @@
 
         <!-- Encabezado -->
         <Grid Grid.Row="0"
-              ColumnDefinitions="*,Auto">
+              ColumnDefinitions="*,Auto,Auto"
+              ColumnSpacing="10">
 
             <StackPanel Grid.Column="0"
                         Spacing="4">
@@ -29,6 +30,13 @@
                     Content="Editar persona"
                     Command="{Binding EditarPersonaCommand}"
                     Padding="18,10"/>
+
+            <Button Grid.Column="2"
+                    Content="Eliminar persona"
+                    Command="{Binding SolicitarEliminarPersonaCommand}"
+                    Padding="18,10"
+                    Background="#991B1B"
+                    Foreground="White"/>
 
         </Grid>
 
@@ -60,7 +68,7 @@
 
                     <!-- Encabezados -->
                     <Grid Grid.Row="1"
-                          ColumnDefinitions="100,*,75,110,110,100,160"
+                          ColumnDefinitions="100,*,75,110,110,100,250"
                           Margin="14,8,14,0">
 
                         <TextBlock Grid.Column="0"
@@ -80,16 +88,16 @@
                                    HorizontalAlignment="Center"/>
 
                         <TextBlock Grid.Column="3"
-						           Text="Tarifa"
-						           FontWeight="Bold"
-						           Opacity="0.7"
-						           HorizontalAlignment="Center"/>
+                                   Text="Tarifa"
+                                   FontWeight="Bold"
+                                   Opacity="0.7"
+                                   HorizontalAlignment="Center"/>
 
                         <TextBlock Grid.Column="4"
-						           Text="Registro"
-						           FontWeight="Bold"
-						           Opacity="0.7"
-						           HorizontalAlignment="Center"/>
+                                   Text="Registro"
+                                   FontWeight="Bold"
+                                   Opacity="0.7"
+                                   HorizontalAlignment="Center"/>
 
                         <TextBlock Grid.Column="5"
                                    Text="Estado"
@@ -98,10 +106,10 @@
                                    HorizontalAlignment="Center"/>
 
                         <TextBlock Grid.Column="6"
-						           Text="Acciones"
-						           FontWeight="Bold"
-						           Opacity="0.7"
-						           HorizontalAlignment="Center"/>
+                                   Text="Acciones"
+                                   FontWeight="Bold"
+                                   Opacity="0.7"
+                                   HorizontalAlignment="Center"/>
 
                     </Grid>
 
@@ -114,64 +122,70 @@
 
                                 <DataTemplate>
 
-<Grid ColumnDefinitions="100,*,75,110,110,100,160"
-      Margin="0,0,0,4">
+                                    <Grid ColumnDefinitions="100,*,75,110,110,100,250"
+                                          Margin="0,0,0,4">
 
-    <!-- Contrato -->
-    <TextBlock Grid.Column="0"
-               Text="{Binding NumeroContrato}"
-               VerticalAlignment="Center"
-               Margin="14"/>
+                                        <!-- Contrato -->
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding NumeroContrato}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="14"/>
 
-    <!-- Calle -->
-    <TextBlock Grid.Column="1"
-            Text="{Binding CalleCatalogo.Nombre}"
-            VerticalAlignment="Center"
-            Margin="14"/>
+                                        <!-- Calle -->
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding CalleCatalogo.Nombre}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="14"/>
 
-    <!-- Número exterior -->
-    <TextBlock Grid.Column="2"
-               Text="{Binding NumExt}"
-               HorizontalAlignment="Center"
-               VerticalAlignment="Center"/>
+                                        <!-- Número exterior -->
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding NumExt}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
 
-    <!-- Tarifa -->
-    <TextBlock Grid.Column="3"
-               Text="{Binding TipoTarifa}"
-               HorizontalAlignment="Center"
-               VerticalAlignment="Center"/>
+                                        <!-- Tarifa -->
+                                        <TextBlock Grid.Column="3"
+                                                   Text="{Binding TipoTarifa}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
 
-    <!-- Fecha de registro -->
-    <TextBlock Grid.Column="4"
-               Text="{Binding FechaRegistro, StringFormat='{}{0:dd/MM/yyyy}'}"
-               HorizontalAlignment="Center"
-               VerticalAlignment="Center"/>
+                                        <!-- Fecha de registro -->
+                                        <TextBlock Grid.Column="4"
+                                                   Text="{Binding FechaRegistro, StringFormat='{}{0:dd/MM/yyyy}'}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
 
-    <!-- Estado -->
-    <TextBlock Grid.Column="5"
-               Text="{Binding Estado}"
-               HorizontalAlignment="Center"
-               VerticalAlignment="Center"/>
+                                        <!-- Estado -->
+                                        <TextBlock Grid.Column="5"
+                                                   Text="{Binding Estado}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
 
-    <!-- Acciones -->
-    <StackPanel Grid.Column="6"
-                Orientation="Horizontal"
-                HorizontalAlignment="Center"
-                Spacing="6">
+                                        <!-- Acciones -->
+                                        <StackPanel Grid.Column="6"
+                                                    Orientation="Horizontal"
+                                                    HorizontalAlignment="Center"
+                                                    Spacing="6">
 
-        <Button Content="Editar"
-                Command="{Binding $parent[ItemsControl].DataContext.SeleccionarTomaCommand}"
-                CommandParameter="{Binding}"
-                Padding="10,6"/>
+                                            <Button Content="Editar"
+                                                    Command="{Binding $parent[ItemsControl].DataContext.SeleccionarTomaCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    Padding="10,6"/>
 
-        <Button Content="Pagos"
-                Command="{Binding $parent[ItemsControl].DataContext.VerPagosCommand}"
-                CommandParameter="{Binding}"
-                Padding="10,6"/>
+                                            <Button Content="Pagos"
+                                                    Command="{Binding $parent[ItemsControl].DataContext.VerPagosCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    Padding="10,6"/>
 
-    </StackPanel>
+                                            <Button Content="Eliminar"
+                                                    IsVisible="{Binding PuedeEliminar}"
+                                                    Command="{Binding $parent[ItemsControl].DataContext.SolicitarEliminarCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    Padding="10,6"/>
 
-</Grid>
+                                        </StackPanel>
+
+                                    </Grid>
 
                                 </DataTemplate>
 
@@ -182,6 +196,213 @@
                     </ScrollViewer>
 
                 </Grid>
+
+            </Border>
+
+            <!-- ====================================== -->
+            <!-- MODAL: ELIMINAR TOMA -->
+            <!-- ====================================== -->
+
+            <Border Background="#CC000000"
+                    IsVisible="{Binding MostrandoConfirmacionEliminar}">
+
+                <Border Background="#27272A"
+                        CornerRadius="12"
+                        Padding="28"
+                        Width="420"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+
+                    <StackPanel Spacing="16">
+
+                        <TextBlock Text="Eliminar toma"
+                                   FontSize="22"
+                                   FontWeight="Bold"/>
+
+                        <TextBlock Text="¿Estás seguro de que deseas eliminar esta toma?"
+                                   TextWrapping="Wrap"/>
+
+                        <TextBlock Text="{Binding TomaPendienteEliminar.NumeroContrato,
+                                                  StringFormat='Contrato: {0}'}"
+                                   FontWeight="Bold"/>
+
+                        <TextBlock Text="{Binding MensajeEliminar}"
+                                   Foreground="#F87171"
+                                   TextWrapping="Wrap"
+                                   IsVisible="{Binding HayMensajeEliminar}"/>
+
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Right"
+                                    Spacing="10">
+
+                            <Button Content="Cancelar"
+                                    Command="{Binding CancelarEliminarCommand}"
+                                    Padding="14,8"/>
+
+                            <Button Content="Eliminar"
+                                    Command="{Binding ConfirmarEliminarCommand}"
+                                    Padding="14,8"/>
+
+                        </StackPanel>
+
+                    </StackPanel>
+
+                </Border>
+
+            </Border>
+
+            <!-- ====================================== -->
+            <!-- MODAL: ELIMINAR PERSONA -->
+            <!-- ====================================== -->
+
+            <Border Background="#CC000000"
+                    IsVisible="{Binding MostrandoConfirmacionEliminarPersona}">
+
+                <Border Background="#27272A"
+                        CornerRadius="12"
+                        Padding="28"
+                        Width="520"
+                        MaxHeight="650"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+
+                        <StackPanel Spacing="16">
+
+                            <!-- Título -->
+                            <TextBlock Text="Eliminar persona"
+                                       FontSize="22"
+                                       FontWeight="Bold"/>
+
+                            <TextBlock Text="¿Estás seguro de que deseas eliminar esta persona y todos sus registros relacionados?"
+                                       TextWrapping="Wrap"/>
+
+                            <!-- Datos de persona -->
+                            <StackPanel Spacing="8">
+
+                                <TextBlock Text="Datos de la persona"
+                                           FontSize="16"
+                                           FontWeight="Bold"/>
+
+                                <Border Background="#18181B"
+                                        CornerRadius="8"
+                                        Padding="12">
+
+                                    <StackPanel Spacing="4">
+
+                                        <TextBlock Text="{Binding Persona.NombreCompleto}"
+                                                   FontSize="16"
+                                                   FontWeight="SemiBold"
+                                                   TextWrapping="Wrap"/>
+
+                                        <TextBlock Text="Nombre completo"
+                                                   FontSize="12"
+                                                   Opacity="0.6"/>
+
+                                    </StackPanel>
+
+                                </Border>
+
+                            </StackPanel>
+
+                            <!-- Tomas relacionadas -->
+                            <StackPanel Spacing="8">
+
+                                <Grid ColumnDefinitions="*,Auto">
+
+                                    <TextBlock Text="Tomas que se eliminarán"
+                                               FontSize="16"
+                                               FontWeight="Bold"/>
+
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Tomas.Count,
+                                                              StringFormat='Total: {0}'}"
+                                               Opacity="0.7"/>
+
+                                </Grid>
+
+                                <ItemsControl ItemsSource="{Binding Tomas}">
+
+                                    <ItemsControl.ItemTemplate>
+
+                                        <DataTemplate>
+
+                                            <Border Background="#18181B"
+                                                    CornerRadius="8"
+                                                    Padding="12"
+                                                    Margin="0,0,0,6">
+
+                                                <StackPanel Spacing="5">
+
+                                                    <TextBlock Text="{Binding NumeroContrato,
+                                                                              StringFormat='Contrato: {0}'}"
+                                                               FontWeight="Bold"/>
+
+                                                    <TextBlock Text="{Binding CalleCatalogo.Nombre,
+                                                                              StringFormat='Calle: {0}'}"/>
+
+                                                    <TextBlock Text="{Binding NumExt,
+                                                                              StringFormat='Número exterior: {0}'}"/>
+
+                                                    <TextBlock Text="{Binding TipoTarifa,
+                                                                              StringFormat='Tarifa: {0}'}"/>
+
+                                                    <TextBlock Text="{Binding Estado,
+                                                                              StringFormat='Estado: {0}'}"
+                                                               Opacity="0.7"/>
+
+                                                </StackPanel>
+
+                                            </Border>
+
+                                        </DataTemplate>
+
+                                    </ItemsControl.ItemTemplate>
+
+                                </ItemsControl>
+
+                            </StackPanel>
+
+                            <!-- Advertencia -->
+                            <Border Background="#451A1A"
+                                    CornerRadius="8"
+                                    Padding="12">
+
+                                <TextBlock Text="También se eliminarán los pagos, detalles de pago, historiales y asignaciones de tarifas relacionados con estas tomas."
+                                           Foreground="#FCA5A5"
+                                           TextWrapping="Wrap"/>
+
+                            </Border>
+
+                            <!-- Mensaje de error -->
+                            <TextBlock Text="{Binding MensajeEliminarPersona}"
+                                       Foreground="#F87171"
+                                       TextWrapping="Wrap"
+                                       IsVisible="{Binding HayMensajeEliminarPersona}"/>
+
+                            <!-- Botones -->
+                            <StackPanel Orientation="Horizontal"
+                                        HorizontalAlignment="Right"
+                                        Spacing="10">
+
+                                <Button Content="Cancelar"
+                                        Command="{Binding CancelarEliminarPersonaCommand}"
+                                        Padding="14,8"/>
+
+                                <Button Content="Eliminar persona"
+                                        Command="{Binding ConfirmarEliminarPersonaCommand}"
+                                        Padding="14,8"
+                                        Background="#991B1B"
+                                        Foreground="White"/>
+
+                            </StackPanel>
+
+                        </StackPanel>
+
+                    </ScrollViewer>
+
+                </Border>
 
             </Border>
 

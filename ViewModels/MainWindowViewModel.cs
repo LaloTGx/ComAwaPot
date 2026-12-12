@@ -84,6 +84,8 @@ public partial class MainWindowViewModel : ObservableObject
         _editPersonaViewModel.PersonaActualizada += PersonaActualizadaAsync;
         _editPersonaViewModel.CancelarSolicitado += CerrarEditarPersonaAsync;
 
+        _personaDetalleViewModel.SolicitarRegresarAListaPersonas += RegresarAListaPersonasAsync;
+
         // DetallePersona
         _personaDetalleViewModel.SolicitarNuevaToma += MostrarNuevaTomaAsync;
         _personaDetalleViewModel.SolicitarEditarPersona += AbrirEditarPersonaAsync;
@@ -161,6 +163,11 @@ public partial class MainWindowViewModel : ObservableObject
         await MostrarDetallePersonaAsync(
             _personaDetalleViewModel.Persona.PersonaId);
     }
+
+    private async Task RegresarAListaPersonasAsync()
+	{
+	    await MostrarPersonas();
+	}
 
     private async Task AbrirEditarTomaAsync(Toma toma)
 	{

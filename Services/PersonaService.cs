@@ -93,4 +93,109 @@ public class PersonaService
         db.Personas.Update(persona);
         await db.SaveChangesAsync();
     }
+
+
+	public async Task<ResultadoEliminarPersona> EliminarAsync(int personaId)
+	{
+	    using var db = new AppDbContext(_dbOptions);
+
+	    await using var transaction =
+	        await db.Database.BeginTransactionAsync();
+
+	    try
+	    {
+	        // Obtener la persona junto con todas sus tomas.
+	        var persona = await db.Personas
+	            .Include(p => p.Tomas)
+	            .FirstOrDefaultAsync(p => p.PersonaId == personaId);
+
+	        if (persona is null)
+	        {
+	            return ResultadoEliminarPersona.PersonaNoExiste;
+	        }
+
+	        var tomas = persona.Tomas.ToList();
+
+	        // No permitir eliminar personas con tomas activas.
+	        if (tomas.Any(t => t.Estado == Situacion.Activa))
+	        {
+	            return ResultadoEliminarPersona.TieneTomasActivas;
+	        }
+
+	        // No permitir eliminar personas con tomas en baja temporal.
+	        if (tomas.Any(t => t.Estado == Situacion.BajaTemporal))
+	        {
+	            return ResultadoEliminarPersona.TieneTomasEnBajaTemporal;
+	        }
+
+	        // Si existen tomas, todas deben estar en baja definitiva.
+	        var tomasIds = tomas
+	            .Select(t => t.TomaId)
+	            .ToList();
+
+	        if (tomasIds.Count > 0)
+	        {
+	            // Obtener los pagos asociados a todas las tomas.
+	            var pagos = await db.PagosTarifa
+	                .Where(p => tomasIds.Contains(p.TomaId))
+	                .ToListAsync();
+
+	            var pagosIds = pagos
+	                .Select(p => p.PagoTarifaId)
+	                .ToList();
+
+	            // Eliminar primero los detalles de los pagos.
+	            if (pagosIds.Count > 0)
+	            {
+	                var detalles = await db.DetallesPagoTarifa
+	                    .Where(d => pagosIds.Contains(d.PagoTarifaId))
+	                    .ToListAsync();
+
+	                db.DetallesPagoTarifa.RemoveRange(detalles);
+	            }
+
+	            // Eliminar los pagos.
+	            db.PagosTarifa.RemoveRange(pagos);
+
+	            // Eliminar las asignaciones de tarifas.
+	            var tarifasToma = await db.TarifaTomas
+	                .Where(tt => tomasIds.Contains(tt.TomaId))
+	                .ToListAsync();
+
+	            db.TarifaTomas.RemoveRange(tarifasToma);
+
+	            // Eliminar el historial de situaciones.
+	            var historialesSituacion = await db.HistorialSituaciones
+	                .Where(h => tomasIds.Contains(h.TomaId))
+	                .ToListAsync();
+
+	            db.HistorialSituaciones.RemoveRange(historialesSituacion);
+
+	            // Eliminar el historial de tipos de tarifa.
+	            var historialesTipo = await db.HistorialTiposTarifa
+	                .Where(h => tomasIds.Contains(h.TomaId))
+	                .ToListAsync();
+
+	            db.HistorialTiposTarifa.RemoveRange(historialesTipo);
+
+	            // Eliminar todas las tomas de la persona.
+	            db.Tomas.RemoveRange(tomas);
+	        }
+
+	        // Eliminar finalmente a la persona.
+	        db.Personas.Remove(persona);
+
+	        await db.SaveChangesAsync();
+	        await transaction.CommitAsync();
+
+	        return ResultadoEliminarPersona.Eliminada;
+	    }
+	    catch
+	    {
+	        await transaction.RollbackAsync();
+
+	        return ResultadoEliminarPersona.Error;
+	    }
+	}
+
 }

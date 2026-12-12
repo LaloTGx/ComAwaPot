@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace ComAwaPot.Models;
 
 public class Toma
@@ -11,6 +13,9 @@ public class Toma
     public int NumExt { get; set; }
     public Situacion Estado { get; set; }
     public DateTime FechaRegistro { get; set; }
+
+    [NotMapped]
+    public bool PuedeEliminar => Estado == Situacion.BajaDefinitiva;
 
     public TipoTarifa TipoTarifa { get; set; } =
     global::ComAwaPot.Models.TipoTarifa.Domestica;

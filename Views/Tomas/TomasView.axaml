@@ -28,33 +28,23 @@
           RowSpacing="24">
 
         <!-- Encabezado -->
-
         <Grid Grid.Row="0">
-
             <StackPanel Spacing="4">
-
                 <TextBlock Text="Tomas"
                            FontSize="32"
                            FontWeight="Bold"/>
-
                 <TextBlock Text="Administra las tomas registradas en el comité."
                            FontSize="16"
                            Opacity="0.7"/>
-
             </StackPanel>
-
         </Grid>
 
-
         <!-- Búsqueda -->
-
         <TextBox Grid.Row="1"
                  PlaceholderText="Buscar por contrato, persona o calle..."
                  Text="{Binding TextoBusqueda}"/>
 
-
         <!-- Lista -->
-
         <Border Grid.Row="2"
                 Background="#18181B"
                 CornerRadius="8"
@@ -64,7 +54,6 @@
                   RowSpacing="12">
 
                 <!-- Encabezados -->
-
                 <Grid Grid.Row="0"
                       ColumnDefinitions="100,*,*,100,100"
                       Margin="12,0">
@@ -73,86 +62,60 @@
                                Text="Contrato"
                                FontWeight="Bold"
                                Opacity="0.7"/>
-
                     <TextBlock Grid.Column="1"
                                Text="Persona"
                                FontWeight="Bold"
                                Opacity="0.7"/>
-
                     <TextBlock Grid.Column="2"
                                Text="Calle"
                                FontWeight="Bold"
                                Opacity="0.7"/>
-
                     <TextBlock Grid.Column="3"
                                Text="Número"
                                FontWeight="Bold"
                                Opacity="0.7"
                                HorizontalAlignment="Center"/>
-
                     <TextBlock Grid.Column="4"
                                Text="Estado"
                                FontWeight="Bold"
                                Opacity="0.7"
                                HorizontalAlignment="Center"/>
-
                 </Grid>
 
-
                 <!-- Tomas -->
-
                 <ScrollViewer Grid.Row="1">
-
                     <ItemsControl ItemsSource="{Binding TomasFiltradas}">
-
                         <ItemsControl.ItemTemplate>
-
                             <DataTemplate>
-
                                 <Button Classes="table-button"
                                         Command="{Binding $parent[ItemsControl].DataContext.SeleccionarTomaCommand}"
                                         CommandParameter="{Binding}">
 
                                     <Grid ColumnDefinitions="100,*,*,100,100">
-
                                         <TextBlock Grid.Column="0"
                                                    Text="{Binding NumeroContrato}"
                                                    VerticalAlignment="Center"/>
-
                                         <TextBlock Grid.Column="1"
                                                    Text="{Binding Persona.NombreCompleto}"
                                                    VerticalAlignment="Center"/>
-
                                         <TextBlock Grid.Column="2"
-										           Text="{Binding CalleCatalogo.Nombre}"
-										           VerticalAlignment="Center"/>
-
+                                                   Text="{Binding CalleCatalogo.Nombre}"
+                                                   VerticalAlignment="Center"/>
                                         <TextBlock Grid.Column="3"
                                                    Text="{Binding NumExt}"
                                                    HorizontalAlignment="Center"
                                                    VerticalAlignment="Center"/>
-
                                         <TextBlock Grid.Column="4"
                                                    Text="{Binding Estado}"
                                                    HorizontalAlignment="Center"
                                                    VerticalAlignment="Center"/>
-
                                     </Grid>
-
                                 </Button>
-
                             </DataTemplate>
-
                         </ItemsControl.ItemTemplate>
-
                     </ItemsControl>
-
                 </ScrollViewer>
-
             </Grid>
-
         </Border>
-
     </Grid>
-
 </UserControl>

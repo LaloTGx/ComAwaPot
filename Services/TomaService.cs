@@ -436,4 +436,80 @@ public class TomaService
 	    return true;
 	}
 
+    // Eliminar toma
+	public async Task<ResultadoEliminarToma> EliminarAsync(int tomaId)
+	{
+	    using var db = new AppDbContext(_dbOptions);
+
+	    await using var transaction =
+	        await db.Database.BeginTransactionAsync();
+
+	    try
+	    {
+	        var toma = await db.Tomas
+	            .FirstOrDefaultAsync(t => t.TomaId == tomaId);
+
+	        if (toma is null)
+	            return ResultadoEliminarToma.TomaNoExiste;
+
+	        // Solo permitir eliminar tomas en baja definitiva.
+	        if (toma.Estado != Situacion.BajaDefinitiva)
+	        {
+	            return ResultadoEliminarToma
+	                .TomaNoEstaEnBajaDefinitiva;
+	        }
+
+	        // No eliminar tomas con pagos registrados.
+	        var tienePagos = await db.PagosTarifa
+	            .AnyAsync(p => p.TomaId == tomaId);
+
+	        if (tienePagos)
+	            return ResultadoEliminarToma.TienePagosRegistrados;
+
+	        // Comprobar relaciones financieras adicionales.
+	        var tieneMovimientos = await db.DetallesPagoTarifa
+	            .AnyAsync(d => d.PagoTarifa.TomaId == tomaId);
+
+	        if (tieneMovimientos)
+	        {
+	            return ResultadoEliminarToma
+	                .TieneMovimientosRelacionados;
+	        }
+
+	        // Eliminar asignaciones de tarifas de la toma.
+	        var tarifasToma = await db.TarifaTomas
+	            .Where(tt => tt.TomaId == tomaId)
+	            .ToListAsync();
+
+	        db.TarifaTomas.RemoveRange(tarifasToma);
+
+	        // Eliminar historial de situaciones.
+	        var historialesSituacion = await db.HistorialSituaciones
+	            .Where(h => h.TomaId == tomaId)
+	            .ToListAsync();
+
+	        db.HistorialSituaciones.RemoveRange(historialesSituacion);
+
+	        // Eliminar historial de tipos de tarifa.
+	        var historialesTipo = await db.HistorialTiposTarifa
+	            .Where(h => h.TomaId == tomaId)
+	            .ToListAsync();
+
+	        db.HistorialTiposTarifa.RemoveRange(historialesTipo);
+
+	        // Eliminar la toma.
+	        db.Tomas.Remove(toma);
+
+	        await db.SaveChangesAsync();
+	        await transaction.CommitAsync();
+
+	        return ResultadoEliminarToma.Eliminada;
+	    }
+	    catch
+	    {
+	        await transaction.RollbackAsync();
+	        return ResultadoEliminarToma.Error;
+	    }
+	}
+
 }

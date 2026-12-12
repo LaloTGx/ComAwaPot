@@ -151,11 +151,6 @@
 						        Content="Calles"
 						        Command="{Binding MostrarCallesCommand}"/>
 
-                        <Separator/>
-
-                        <Button Classes="menu-button"
-                                Content="Aportaciones"/>
-
                     </StackPanel>
 
 

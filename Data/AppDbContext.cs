@@ -26,12 +26,6 @@ public class AppDbContext : DbContext
 
     public DbSet<DetallePagoTarifa> DetallesPagoTarifa => Set<DetallePagoTarifa>();
 
-    public DbSet<AportacionExtraordinaria> AportacionesExtraordinarias => Set<AportacionExtraordinaria>();
-
-    public DbSet<AportacionPersona> AportacionesPersonas => Set<AportacionPersona>();
-
-    public DbSet<PagoAportacion> PagosAportacion => Set<PagoAportacion>();
-
     public DbSet<HistorialTipoTarifa> HistorialTiposTarifa => Set<HistorialTipoTarifa>();
 
 
@@ -114,30 +108,6 @@ public class AppDbContext : DbContext
             .HasForeignKey(tt => tt.TarifaId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // Persona → PagoAportacion
-
-        modelBuilder.Entity<Persona>()
-            .HasMany(p => p.PagosAportacion)
-            .WithOne(p => p.Persona)
-            .HasForeignKey(p => p.PersonaId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        // Persona → AportacionPersona
-
-        modelBuilder.Entity<Persona>()
-            .HasMany<AportacionPersona>()
-            .WithOne(ap => ap.Persona)
-            .HasForeignKey(ap => ap.PersonaId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        // AportacionExtraordinaria → AportacionPersona
-
-        modelBuilder.Entity<AportacionExtraordinaria>()
-            .HasMany(a => a.Personas)
-            .WithOne(ap => ap.AportacionExtraordinaria)
-            .HasForeignKey(ap => ap.AportacionExtraordinariaId)
-            .OnDelete(DeleteBehavior.Restrict);
-
         // PagoTarifa → DetallePagoTarifa
 
         modelBuilder.Entity<PagoTarifa>()
@@ -152,14 +122,6 @@ public class AppDbContext : DbContext
             .HasOne(d => d.Tarifa)
             .WithMany()
             .HasForeignKey(d => d.TarifaId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        // AportacionExtraordinaria → PagoAportacion
-
-        modelBuilder.Entity<AportacionExtraordinaria>()
-            .HasMany(a => a.Pagos)
-            .WithOne(p => p.AportacionExtraordinaria)
-            .HasForeignKey(p => p.AportacionExtraordinariaId)
             .OnDelete(DeleteBehavior.Restrict);
 
         // Índices de Persona
@@ -194,16 +156,6 @@ public class AppDbContext : DbContext
 		    .HasIndex(c => c.Nombre)
 		    .IsUnique();
 
-        // AportacionPersona: evitar personas duplicadas
-
-        modelBuilder.Entity<AportacionPersona>()
-            .HasIndex(ap => new
-            {
-                ap.AportacionExtraordinariaId,
-                ap.PersonaId
-            })
-            .IsUnique();
-
         // Precisión de montos
 
         modelBuilder.Entity<Tarifa>()
@@ -218,16 +170,5 @@ public class AppDbContext : DbContext
             .Property(d => d.MontoAplicado)
             .HasPrecision(18, 2);
 
-        modelBuilder.Entity<AportacionExtraordinaria>()
-            .Property(a => a.MontoPorPersona)
-            .HasPrecision(18, 2);
-
-        modelBuilder.Entity<AportacionPersona>()
-            .Property(ap => ap.MontoEsperado)
-            .HasPrecision(18, 2);
-
-        modelBuilder.Entity<PagoAportacion>()
-            .Property(p => p.MontoPagado)
-            .HasPrecision(18, 2);
     }
 }

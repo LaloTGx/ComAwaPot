@@ -17,65 +17,6 @@ namespace ComAwaPot.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.12");
 
-            modelBuilder.Entity("ComAwaPot.Models.AportacionExtraordinaria", b =>
-                {
-                    b.Property<int>("AportacionExtraordinariaId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Concepto")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime>("FechaCreacion")
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime?>("FechaLimite")
-                        .HasColumnType("TEXT");
-
-                    b.Property<decimal>("MontoPorPersona")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Observaciones")
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("AportacionExtraordinariaId");
-
-                    b.ToTable("AportacionesExtraordinarias");
-                });
-
-            modelBuilder.Entity("ComAwaPot.Models.AportacionPersona", b =>
-                {
-                    b.Property<int>("AportacionPersonaId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("AportacionExtraordinariaId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<decimal>("MontoEsperado")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("PersonaId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int?>("PersonaId1")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("AportacionPersonaId");
-
-                    b.HasIndex("PersonaId");
-
-                    b.HasIndex("PersonaId1");
-
-                    b.HasIndex("AportacionExtraordinariaId", "PersonaId")
-                        .IsUnique();
-
-                    b.ToTable("AportacionesPersonas");
-                });
-
             modelBuilder.Entity("ComAwaPot.Models.Calle", b =>
                 {
                     b.Property<int>("CalleId")
@@ -175,37 +116,6 @@ namespace ComAwaPot.Migrations
                         .IsUnique();
 
                     b.ToTable("HistorialTiposTarifa");
-                });
-
-            modelBuilder.Entity("ComAwaPot.Models.PagoAportacion", b =>
-                {
-                    b.Property<int>("PagoAportacionId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("AportacionExtraordinariaId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<DateTime>("FechaPago")
-                        .HasColumnType("TEXT");
-
-                    b.Property<decimal>("MontoPagado")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Observaciones")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("PersonaId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("PagoAportacionId");
-
-                    b.HasIndex("AportacionExtraordinariaId");
-
-                    b.HasIndex("PersonaId");
-
-                    b.ToTable("PagosAportacion");
                 });
 
             modelBuilder.Entity("ComAwaPot.Models.PagoTarifa", b =>
@@ -350,29 +260,6 @@ namespace ComAwaPot.Migrations
                     b.ToTable("Tomas");
                 });
 
-            modelBuilder.Entity("ComAwaPot.Models.AportacionPersona", b =>
-                {
-                    b.HasOne("ComAwaPot.Models.AportacionExtraordinaria", "AportacionExtraordinaria")
-                        .WithMany("Personas")
-                        .HasForeignKey("AportacionExtraordinariaId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("ComAwaPot.Models.Persona", "Persona")
-                        .WithMany()
-                        .HasForeignKey("PersonaId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("ComAwaPot.Models.Persona", null)
-                        .WithMany("Aportaciones")
-                        .HasForeignKey("PersonaId1");
-
-                    b.Navigation("AportacionExtraordinaria");
-
-                    b.Navigation("Persona");
-                });
-
             modelBuilder.Entity("ComAwaPot.Models.DetallePagoTarifa", b =>
                 {
                     b.HasOne("ComAwaPot.Models.PagoTarifa", "PagoTarifa")
@@ -412,25 +299,6 @@ namespace ComAwaPot.Migrations
                         .IsRequired();
 
                     b.Navigation("Toma");
-                });
-
-            modelBuilder.Entity("ComAwaPot.Models.PagoAportacion", b =>
-                {
-                    b.HasOne("ComAwaPot.Models.AportacionExtraordinaria", "AportacionExtraordinaria")
-                        .WithMany("Pagos")
-                        .HasForeignKey("AportacionExtraordinariaId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("ComAwaPot.Models.Persona", "Persona")
-                        .WithMany("PagosAportacion")
-                        .HasForeignKey("PersonaId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("AportacionExtraordinaria");
-
-                    b.Navigation("Persona");
                 });
 
             modelBuilder.Entity("ComAwaPot.Models.PagoTarifa", b =>
@@ -481,13 +349,6 @@ namespace ComAwaPot.Migrations
                     b.Navigation("Persona");
                 });
 
-            modelBuilder.Entity("ComAwaPot.Models.AportacionExtraordinaria", b =>
-                {
-                    b.Navigation("Pagos");
-
-                    b.Navigation("Personas");
-                });
-
             modelBuilder.Entity("ComAwaPot.Models.Calle", b =>
                 {
                     b.Navigation("Tomas");
@@ -500,10 +361,6 @@ namespace ComAwaPot.Migrations
 
             modelBuilder.Entity("ComAwaPot.Models.Persona", b =>
                 {
-                    b.Navigation("Aportaciones");
-
-                    b.Navigation("PagosAportacion");
-
                     b.Navigation("Tomas");
                 });
 
